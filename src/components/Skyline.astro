@@ -59,8 +59,9 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
         <div class="roofline" style={`clip-path: polygon(0 0, ${edge}, 100% 0)`}>
           <span class="tank" style={crop(tank, artWidth, artHeight)} />
           <div class="westminster"><BigBen size={name} time={time} /></div>
-          <div class="south-bank"><LondonEye size={name} time={time} /></div>
         </div>
+        <div class="south-bank"><LondonEye size={name} time={time} /></div>
+        <img class="near-buildings" src={`/foreground-${name === 'desktop' ? (time === 'day' ? 'london' : 'night') : (time === 'day' ? 'mobile' : 'mobile-night')}.png`} alt="" style={crop(name === 'desktop' ? [735, 545, 155, 80] : [595, 440, 150, 120], artWidth, artHeight)} />
       </div>
     );
   })
@@ -79,6 +80,7 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
   .plate.night { opacity: var(--night-opacity, var(--initial-night, 0)); }
   /* Both landmarks sit behind the same painted roofline. */
   .roofline { position: absolute; inset: 0; }
+  .near-buildings { position: absolute; }
   .westminster, .south-bank {
     position: absolute;
     /* Match the softness of the distant buildings as the artwork scales. */
