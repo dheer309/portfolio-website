@@ -81,17 +81,14 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
   /* Both landmarks sit behind the same painted roofline. */
   .roofline { position: absolute; inset: 0; }
   .near-buildings { position: absolute; }
-  .westminster, .south-bank {
-    position: absolute;
-    /* Match the softness of the distant buildings as the artwork scales. */
-    filter: blur(max(.2px, .028cqw));
-  }
+  .westminster, .south-bank { position: absolute; }
+  /* The night Eye uses the SVG edge filter so WebKit keeps its spokes visible. */
+  .desktop.day .south-bank { filter: blur(max(.2px, .028cqw)); }
   .westminster {
     left: 32.7%;
     top: 61.6%;
     width: 1.55%;
     opacity: .9;
-    filter: none;
   }
   .south-bank {
     left: 39.2%;
@@ -104,7 +101,6 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
     top: 39.4%;
     width: 2.55%;
   }
-  .mobile .westminster, .mobile .south-bank { filter: none; }
   .mobile .south-bank { opacity: .88; }
   .mobile .south-bank {
     /* Keep the whole wheel to the left of the nearer TV aerial. */

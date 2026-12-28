@@ -27,7 +27,7 @@ const braces = Array.from({ length: 128 }, (_, i) => point(i % 2 ? 88 : 92, i / 
       <path fill="var(--edge)" d="M-3-4h6v1h-6z" />
     </g>
   </defs>
-  <g filter={size === 'mobile' ? `url(#soft-eye-${size}-${time})` : undefined}>
+  <g filter={size === 'mobile' || time === 'night' ? `url(#soft-eye-${size}-${time})` : undefined}>
   <!-- Foreshorten the whole assembly, keeping rotation in the wheel's plane. -->
   <g transform="translate(100 100) scale(.9 1)">
     <g fill="none">
