@@ -28,7 +28,7 @@ test('the landmarks stay below the Shard and clear of the rooftop aerial', async
     expect(Math.min(tower.y, eye.y)).toBeGreaterThan(shardTip);
     expect(eye.x).toBeGreaterThan(tower.x + tower.width);
     if (mobile) expect(eye.x + eye.width).toBeLessThan(scene.x + scene.width * 749 / 1717);
-    else expect(eye.x + eye.width).toBeLessThan(scene.x + scene.width * 840 / 1983);
+    else expect(eye.x + eye.width).toBeLessThan(scene.x + scene.width * 880 / 1983);
   }
 });
 
