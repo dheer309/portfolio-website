@@ -1,0 +1,76 @@
+---
+// Crop the original artwork in its own coordinate system. Empty sky at the
+// same elevation fills the space behind each sprite, including the night gradient.
+const layouts = [
+  {
+    name: 'desktop', width: 1983, height: 793,
+    birds: [1418, 390, 86, 48], cat: [1861, 434, 79, 55],
+    clouds: [[209, 447, 388, 59], [717, 476, 340, 63], [1618, 469, 192, 39]],
+  },
+  {
+    name: 'mobile', width: 1717, height: 916,
+    birds: [1117, 210, 118, 58], cat: [1545, 390, 104, 79],
+    clouds: [[236, 233, 412, 86], [649, 278, 351, 80], [1246, 260, 286, 61]],
+  },
+];
+
+function crop([x, y, w, h]: number[], width: number, height: number) {
+  const left = 100 * x / width;
+  const top = 100 * y / height;
+  return `left:${left}%; top:${top}%; width:${100 * w / width}%; height:${100 * h / height}%; --x:${left}cqw; --y:${top}cqh`;
+}
+---
+{layouts.map(({ name, width, height, birds, cat, clouds }) => (
+  ['day', 'night'].map(time => {
+    const clearNight = name === 'desktop' && time === 'night';
+    return (
+      <div class:list={['plate', name, time]}>
+        {clearNight
+          ? <span class="roof" style={crop([1859, 448, 79, 42], 1991, 790)} />
+          : <>
+            <span class="roof" style={crop(cat, width, height)} />
+            <span class="birds" style={crop(birds, width, height)} />
+            {time === 'day' && clouds.map(bounds => <span class="cloud" style={crop(bounds, width, height)} />)}
+          </>}
+      </div>
+    );
+  })
+))}
+<style>
+  .plate {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    background: var(--art) center / 100% 100% no-repeat;
+  }
+  .desktop.day { --art: var(--day); }
+  .desktop.night { --art: var(--night); }
+  .mobile.day { --art: var(--small-day); }
+  .mobile.night { --art: var(--small-night); }
+  .night { opacity: var(--night-opacity, var(--initial-night, 0)); }
+  @media (min-width: 761px) { .mobile { display: none; } }
+  @media (max-width: 760px) { .desktop { display: none; } }
+  span, .cloud::before {
+    position: absolute;
+    background: var(--art) calc(-1 * var(--x)) calc(-1 * var(--y)) / 100cqw 100cqh no-repeat;
+  }
+  .roof { background-position-x: -85cqw; }
+  .mobile .roof { background-size: 200cqw 100cqh; background-position-x: -174cqw; }
+  .birds { background-position-x: -46cqw; }
+  .cloud { background: #feefdb; }
+  .cloud:last-child::before { translate: -4cqw 0; }
+  .mobile .cloud:nth-child(4) { --travel: 2.8cqw; }
+  .mobile .cloud:nth-child(3) { --travel: 2cqw; }
+  .cloud::before {
+    content: '';
+    inset: 0;
+    animation: drift 34s linear -10s infinite;
+  }
+  .cloud:nth-child(4)::before { animation-duration: 29s; animation-delay: -17s; }
+  .cloud:last-child::before { animation-duration: 43s; animation-delay: -27s; }
+  @keyframes drift {
+    from { opacity: 0; transform: translate(-1cqw, -1cqh); }
+    14%, 82% { opacity: 1; }
+    to { opacity: 0; transform: translate(var(--travel, 5cqw), -3cqh); }
+  }
+</style>

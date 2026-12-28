@@ -5,6 +5,8 @@ import night from '../../assets/plates/night.png';
 import mobile from '../../assets/plates/mobile.png';
 import mobileNight from '../../assets/plates/mobile-night.png';
 import train from '../../assets/plates/train.png';
+import Skyline from './Skyline.astro';
+import RooftopCat from './RooftopCat.astro';
 import SkyActivity from './SkyActivity.astro';
 
 const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
@@ -14,7 +16,9 @@ const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
 );
 ---
 <div class="scene" aria-hidden="true" style={`--day: url("${dayArt.src}"); --night: url("${nightArt.src}"); --small-day: url("${smallDay.src}"); --small-night: url("${smallNight.src}")`}>
+  <Skyline />
   <SkyActivity />
+  <RooftopCat />
   <div class="track">
     <img class="train" src={carriages.src} width={train.width} height={train.height} alt="" />
   </div>
@@ -29,14 +33,13 @@ const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
     position: absolute;
     inset: auto 0 0;
     aspect-ratio: 1991 / 790;
-    background: var(--day) center bottom / 100% 100% no-repeat;
     pointer-events: none;
     overflow: hidden;
   }
   @media (min-width: 761px) {
     :global([data-scene="day"]) .scene { filter: brightness(1.008); }
   }
-  :global([data-scene="night"]) .scene { background-image: var(--night); }
+  :global([data-scene="night"]) .scene { --initial-night: 1; }
   .track {
     position: absolute;
     bottom: 10.45%;
@@ -72,25 +75,34 @@ const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
   }
   :global([data-weather="snow"]) i { width: 4px; height: 4px; background: white; opacity: .9; }
   @media (prefers-reduced-motion: no-preference) {
-    :global(html:not([data-paused])) .precipitation i {
+    .precipitation i {
       top: -12px;
       animation-name: fall;
       animation-duration: 1.25s;
       animation-iteration-count: infinite;
       animation-timing-function: linear;
     }
-    :global(html[data-weather="snow"]:not([data-paused])) .precipitation i { animation-duration: 7s; }
+    :global(html[data-weather="snow"]) .precipitation i { animation-duration: 7s; }
   }
   @keyframes fall { to { transform: translate(-6cqw, calc(100cqh + 12px)) skewX(-12deg); } }
-  :global([data-paused]) .train { animation-play-state: paused; }
-  @media (prefers-reduced-motion: reduce) { .train { animation: none; } }
+  .scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #ff855f;
+    opacity: var(--sunset-tint, 0);
+  }
+  :global([data-paused]) .scene :global(*),
+  :global([data-paused]) .scene :global(*::before),
+  :global([data-paused]) .scene :global(*::after) { animation-play-state: paused !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .scene :global(*), .scene :global(*::before), .scene :global(*::after) { animation: none !important; }
+  }
   @media (max-width: 760px) {
     .scene {
       position: relative;
       aspect-ratio: 1717 / 916;
-      background-image: var(--small-day);
     }
-    :global([data-scene="night"]) .scene { background-image: var(--small-night); }
     .track, :global([data-scene="night"]) .track { left: 15.3%; right: 10.7%; bottom: 20.8%; }
     .train, :global([data-scene="night"]) .train { width: 80%; --stop: 12%; }
   }
