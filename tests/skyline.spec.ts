@@ -34,7 +34,7 @@ test('the painted crane turns, lowers its hook and returns smoothly', async ({ p
     const trolley = crane.querySelector('.trolley-shoe')!;
     const hook = crane.querySelector('.hoist-hook')!;
     for (const animation of animations) animation.pause();
-    return [0, 7200, 12000, 26000, 42000].map(time => {
+    return [0, 7200, 12000, 16500, 25300, 30500, 36000, 42000].map(time => {
       for (const animation of animations) animation.currentTime = time;
       const shoe = trolley.getBoundingClientRect();
       const load = hook.getBoundingClientRect();
@@ -48,9 +48,12 @@ test('the painted crane turns, lowers its hook and returns smoothly', async ({ p
   expect(frames[0].angle).toBeGreaterThan(.5);
   expect(frames[1].angle).toBeLessThan(-.5);
   expect(frames[1].trolleyX).toBeLessThan(frames[0].trolleyX);
-  expect(frames[2].depth).toBeGreaterThan(frames[1].depth + 10);
-  expect(frames[3].angle).toBeGreaterThan(.5);
-  expect(frames[4]).toEqual(frames[0]);
+  expect(frames[2].depth).toBeGreaterThan(frames[1].depth + 30);
+  expect(frames[3].depth).toBeLessThan(frames[2].depth - 30);
+  expect(frames[4].angle).toBeGreaterThan(.5);
+  expect(frames[5].depth).toBeGreaterThan(frames[4].depth + 30);
+  expect(frames[6].depth).toBeLessThan(frames[5].depth - 30);
+  expect(frames[7]).toEqual(frames[0]);
 });
 
 for (const width of [390, 768, 1440]) {

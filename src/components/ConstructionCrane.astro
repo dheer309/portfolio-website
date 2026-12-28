@@ -15,6 +15,10 @@ const night = time === 'night';
 const layout = mobile
   ? {
       pivot: [1313, 428], armLength: 89, armRise: 24,
+      rope: [65, 82],
+      foreground: [[0, 449], [1227, 449], [1227, 463], [1258, 463], [1258, 491],
+        [1340, 491], [1340, 484], [1349, 484], [1349, 480], [1357, 480],
+        [1357, 484], [1366, 484], [1366, 491], [1717, 491]],
       patches: [[1241, 365, 178, 63, 655], [1248, 428, 30, 8, 666]],
       outline: night
         ? [[1243, 412], [1254, 402], [1298, 383], [1304, 371], [1324, 372], [1332, 382], [1380, 395], [1396, 388], [1416, 391], [1417, 413], [1322, 423], [1322, 428], [1299, 428], [1280, 423], [1266, 432], [1246, 427]]
@@ -23,11 +27,18 @@ const layout = mobile
   : night
     ? {
         pivot: [1552, 539], armLength: 71, armRise: 17,
+        rope: [62, 61],
+        foreground: [[0, 560], [1497, 570], [1513, 575], [1519, 582], [1598, 582],
+          [1598, 573], [1621, 573], [1621, 570], [1991, 570]],
         patches: [[1502, 485, 142, 54, 1342], [1506, 539, 29, 8, 1370], [1598, 539, 14, 19, 1639]],
         outline: [[1506, 530], [1519, 525], [1541, 507], [1544, 492], [1559, 492], [1565, 504], [1610, 514], [1621, 508], [1636, 511], [1635, 528], [1559, 537], [1559, 539], [1544, 539], [1534, 536], [1531, 544], [1510, 544]],
       }
     : {
         pivot: [1546, 543], armLength: 68, armRise: 21,
+        rope: [62, 59],
+        foreground: [[0, 565], [1480, 565], [1488, 574], [1495, 574], [1495, 571],
+          [1504, 571], [1510, 578], [1517, 583], [1595, 583], [1595, 573],
+          [1618, 573], [1618, 570], [1983, 570]],
         patches: [[1508, 506, 115, 37, 1350], [1510, 542, 20, 6, 1350], [1593, 542, 13, 17, 1639]],
         outline: [[1511, 531], [1521, 530], [1543, 510], [1550, 509], [1596, 520], [1618, 517], [1621, 530], [1554, 539], [1554, 543], [1539, 543], [1526, 539], [1525, 546], [1512, 546]],
       };
@@ -38,13 +49,18 @@ function skyPatch([x, y, w, h, clearSkyX]: number[]) {
     background-position:${-clearSkyX / width * 100}cqw ${-y / height * 100}cqh`;
 }
 
-const { pivot: [x, y], armLength, armRise, patches, outline } = layout;
-const outlinePoints = outline.map(([px, py]) => `${px / width * 100}% ${py / height * 100}%`).join(', ');
+const { pivot: [x, y], armLength, armRise, patches, outline, foreground, rope } = layout;
+function polygon(points: number[][]) {
+  return `polygon(${points.map(([px, py]) => `${px / width * 100}% ${py / height * 100}%`).join(', ')})`;
+}
+// Clip the hoist against the foreground already painted into each plate.
+const visibleHoist = polygon([[0, 0], [width, 0], ...foreground.toReversed()]);
 ---
-<div class:list={['crane-work', { night }]} style={`--rail-x:${armLength}; --rail-y:${-armRise}; --rope-max:${mobile ? 39 : 31}`}>
+<div class:list={['crane-work', { night }]} style={`--rail-x:${armLength}; --rail-y:${-armRise};
+  --rope-left:${rope[0]}; --rope-right:${rope[1]}; --reach-right:${mobile ? .57 : .94}`}>
   {patches.map(patch => <span class="crane-patch" style={skyPatch(patch)} />)}
-  <div class="crane-arm" style={`clip-path:polygon(${outlinePoints}); transform-origin:${x / width * 100}% ${y / height * 100}%`}></div>
-  <svg class="crane-detail" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
+  <div class="crane-arm" style={`clip-path:${polygon(outline)}; transform-origin:${x / width * 100}% ${y / height * 100}%`}></div>
+  <svg class="crane-detail" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" style={`clip-path:${visibleHoist}`}>
     <g transform={`translate(${x} ${y})`}>
       <g class="crane-trolley">
         <path class="trolley-shoe" d="M-4-2h8v4h-8z" />
@@ -118,12 +134,12 @@ const outlinePoints = outline.map(([px, py]) => `${px / width * 100}% ${py / hei
   @keyframes crane-work {
     0%, 100% { --crane-angle: .94; --crane-yaw: 0; --crane-reach: .62; --crane-rope-length: 10; }
     12% { --crane-yaw: -.12; }
-    21% { --crane-angle: -.71; --crane-yaw: 0; --crane-reach: .86; --crane-rope-length: 10; }
-    31%, 35% { --crane-angle: -.71; --crane-reach: .86; --crane-rope-length: var(--rope-max); }
-    44% { --crane-angle: -.71; --crane-yaw: 0; --crane-reach: .86; --crane-rope-length: 13; }
+    21% { --crane-angle: -.82; --crane-yaw: 0; --crane-reach: .86; --crane-rope-length: 10; }
+    31%, 35% { --crane-angle: -.82; --crane-reach: .86; --crane-rope-length: var(--rope-left); }
+    44% { --crane-angle: -.82; --crane-yaw: 0; --crane-reach: .86; --crane-rope-length: 13; }
     53% { --crane-yaw: .12; }
-    65% { --crane-angle: .83; --crane-yaw: 0; --crane-reach: .94; --crane-rope-length: 10; }
-    75%, 79% { --crane-angle: .83; --crane-reach: .94; --crane-rope-length: calc(.84 * var(--rope-max)); }
+    65% { --crane-angle: .83; --crane-yaw: 0; --crane-reach: var(--reach-right); --crane-rope-length: 10; }
+    75%, 79% { --crane-angle: .83; --crane-reach: var(--reach-right); --crane-rope-length: var(--rope-right); }
     89% { --crane-angle: .65; --crane-yaw: .04; --crane-reach: .70; --crane-rope-length: 12; }
   }
   @keyframes crane-hook-sway {
