@@ -3,6 +3,7 @@ import Page from '../layouts/Page.astro';
 import Arrow from '../components/Arrow.astro';
 import Projects from '../components/Projects.astro';
 import London from '../components/London.astro';
+import SunControl from '../components/SunControl.astro';
 import Clock from '../components/Clock.astro';
 import { site } from '../site';
 ---
@@ -22,6 +23,7 @@ import { site } from '../site';
         <p>{site.intro}</p>
       </div>
       <London />
+      <SunControl />
     </header>
     <section class="wrap work" aria-labelledby="work">
       <div class="section-heading">

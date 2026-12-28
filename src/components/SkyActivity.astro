@@ -1,0 +1,68 @@
+---
+// Ambient details sit above the illustrated plates; the artwork itself stays intact.
+---
+<div class="sky-activity" aria-hidden="true">
+  <div class="plane">
+    <svg viewBox="0 0 42 14" fill="currentColor" shape-rendering="crispEdges">
+      <path d="M0 5h3v2h8L8 2h4l7 5h12l4-3h4l-2 3h4v3H25l-7 4h-4l3-4H5L0 7z" />
+    </svg>
+    <span class="plane-light"></span>
+  </div>
+  <div class="chimney-smoke"><i></i><i></i><i></i></div>
+  <div class="chimney-smoke chimney-smoke-two"><i></i><i></i><i></i></div>
+  <div class="falling-leaf leaf-one"><svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path fill="#b88c40" d="M3 0h3v2h2v4H6v2H3V7H1V4h2z"/><path fill="#695c36" d="M4 3h1v5H4z"/></svg></div>
+  <div class="falling-leaf leaf-two"><svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path fill="#c5a45a" d="M3 0h3v2h2v4H6v2H3V7H1V4h2z"/><path fill="#695c36" d="M4 3h1v5H4z"/></svg></div>
+  <div class="night-details">
+    <i class="star star-one"></i><i class="star star-two"></i><i class="star star-three"></i><i class="star star-four"></i>
+    <i class="beacon"></i><i class="window-light window-one"></i><i class="window-light window-two"></i>
+  </div>
+</div>
+<style>
+  .sky-activity { position: absolute; inset: 0; overflow: hidden; container-type: size; pointer-events: none; color: #33414c; }
+  :global([data-scene="night"]) .sky-activity { color: #9facc2; }
+  svg { display: block; width: 100%; height: auto; }
+  .plane { position: absolute; left: 0; top: 55%; width: clamp(22px, 1.7vw, 34px); opacity: .72; transform: translateX(-100%); animation: fly-across 100s linear -35s infinite; }
+  .plane-light { position: absolute; width: 3px; height: 3px; left: 50%; top: 48%; opacity: var(--night-opacity, 0); }
+  .plane-light::after { content: ''; display: block; width: 100%; height: 100%; background: #ff8c70; animation: blink 3s steps(1, end) infinite; }
+  @keyframes fly-across { to { transform: translateX(100cqw); } }
+
+  /* Little square puffs rise from a chimney rather than covering the skyline. */
+  .chimney-smoke { position: absolute; left: 12.6%; top: 69%; width: 2px; height: 2px; }
+  .chimney-smoke-two { left: 42.5%; top: 75.2%; }
+  .chimney-smoke i { position: absolute; width: clamp(3px, .27vw, 5px); aspect-ratio: 1; background: #a7a09b; opacity: 0; box-shadow: 3px 0 #aaa6a0, 0 -3px #bab0aa; animation: smoke-rise 6s steps(12, end) infinite; }
+  .chimney-smoke i:nth-child(2) { animation-delay: -2s; }
+  .chimney-smoke i:nth-child(3) { animation-delay: -4s; }
+  @keyframes smoke-rise { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .45; } 100% { opacity: 0; transform: translate(12px, -32px); } }
+
+  .falling-leaf { position: absolute; width: clamp(5px, .45vw, 9px); opacity: 0; animation: leaf-fall 17s linear infinite; }
+  .leaf-one { left: 7%; top: 38%; animation-delay: -5s; }
+  .leaf-two { right: 7%; top: 29%; animation-duration: 23s; animation-delay: -15s; }
+  @keyframes leaf-fall { 0%, 100% { opacity: 0; transform: translate(0, 0) rotate(0); } 12% { opacity: .85; } 75% { opacity: .8; } 95% { opacity: 0; transform: translate(28px, 76px) rotate(150deg); } }
+
+  .night-details { position: absolute; inset: 0; opacity: var(--night-opacity, 0); }
+  .star { position: absolute; width: 2px; height: 2px; background: #e3d9b6; box-shadow: 0 0 3px #e3d9b6; animation: twinkle 5s ease-in-out infinite alternate; }
+  .star-one { left: 25%; top: 54%; } .star-two { left: 47%; top: 57%; animation-delay: -2s; }
+  .star-three { left: 71%; top: 53%; animation-delay: -3s; } .star-four { left: 82%; top: 55%; animation-delay: -1s; }
+  .beacon { position: absolute; left: 65.05%; top: 56.8%; width: 3px; height: 3px; background: #ff7772; box-shadow: 0 0 6px 2px #ff302f; animation: blink 4s steps(1, end) infinite; }
+  .window-light { position: absolute; width: .18%; height: .75%; background: #ffdc82; animation: window-glow 12s steps(1, end) infinite; }
+  .window-one { left: 17.25%; top: 84%; } .window-two { left: 58.5%; top: 85%; animation-delay: -5s; }
+  @keyframes twinkle { from { opacity: .2; } to { opacity: .95; } }
+  @keyframes blink { 0%, 12%, 100% { opacity: .9; } 13%, 93% { opacity: .15; } }
+  @keyframes window-glow { 0%, 70%, 100% { opacity: .8; } 75%, 95% { opacity: .1; } }
+
+  :global([data-paused]) .sky-activity * { animation-play-state: paused; }
+  :global([data-paused]) .plane-light::after { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .plane, .chimney-smoke, .falling-leaf { display: none; }
+    .star, .beacon, .window-light { animation: none; }
+  }
+  @media (max-width: 760px) {
+    .plane { top: 20%; }
+    .chimney-smoke { left: 18%; top: 50%; }
+    .chimney-smoke-two { left: 45%; top: 55%; }
+    .leaf-one { top: 20%; } .leaf-two { top: 24%; }
+    .star-one { left: 33%; top: 19%; } .star-two { left: 52%; top: 18%; }
+    .star-three { left: 67%; top: 22%; } .star-four { left: 76%; top: 29%; }
+    .beacon, .window-light { display: none; }
+  }
+</style>

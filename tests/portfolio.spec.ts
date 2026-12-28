@@ -55,6 +55,40 @@ test('offline clock follows London daylight saving and respects reduced motion',
   await expect(page.locator('html')).toHaveAttribute('data-scene', 'night');
 });
 
+test('dragging follows the orbit and the sun and moon do not overlap', async ({ page }) => {
+  await mockWeather(page);
+  await page.clock.setFixedTime(new Date('2026-07-05T11:00:00Z'));
+  await page.goto('/');
+  const sun = page.locator('.sun-control');
+  const moon = page.locator('.moon-control');
+  await expect(sun).toHaveAttribute('aria-valuetext', '12:00, afternoon');
+  const box = (await sun.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 120, box.y + box.height / 2, { steps: 12 });
+  await page.mouse.up();
+  expect(Number(await sun.getAttribute('aria-valuenow'))).toBeGreaterThan(720);
+  await expect(page.locator('.sun-path')).toHaveAttribute('data-used', '');
+  await expect(page.locator('.sun-hint').first()).toBeHidden();
+  await sun.focus();
+  await page.keyboard.press('Home');
+  await expect(moon).toHaveAttribute('aria-hidden', 'false');
+  await expect(sun).toHaveCSS('opacity', '0');
+  await page.keyboard.press('ArrowRight');
+  await expect(moon).toHaveAttribute('aria-valuetext', '00:30, night');
+  for (let i = 0; i < 36; i++) await page.keyboard.press('ArrowRight');
+  await expect(moon).toHaveAttribute('aria-hidden', 'false');
+  await expect(sun).toHaveCSS('opacity', '0');
+  await page.keyboard.press('ArrowLeft');
+  await expect(sun).toHaveAttribute('aria-hidden', 'false');
+  await expect(moon).toHaveCSS('opacity', '0');
+  await page.locator('#clock').click();
+  await page.getByLabel('Day', { exact: true }).check();
+  await expect(sun).toHaveAttribute('aria-valuetext', '12:00, afternoon');
+  await page.getByLabel('Auto').check();
+  await expect(page.getByLabel('Auto')).toBeChecked();
+});
+
 for (const width of [320, 390, 760, 768, 1024, 1440, 1536]) {
   test(`layout fits at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width > 1100 ? 1024 : 844 });

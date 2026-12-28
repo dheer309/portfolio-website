@@ -5,6 +5,7 @@ import night from '../../assets/plates/night.png';
 import mobile from '../../assets/plates/mobile.png';
 import mobileNight from '../../assets/plates/mobile-night.png';
 import train from '../../assets/plates/train.png';
+import SkyActivity from './SkyActivity.astro';
 
 const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
   [day, night, mobile, mobileNight, train].map((src) =>
@@ -13,6 +14,7 @@ const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
 );
 ---
 <div class="scene" aria-hidden="true" style={`--day: url("${dayArt.src}"); --night: url("${nightArt.src}"); --small-day: url("${smallDay.src}"); --small-night: url("${smallNight.src}")`}>
+  <SkyActivity />
   <div class="track">
     <img class="train" src={carriages.src} width={train.width} height={train.height} alt="" />
   </div>
@@ -50,16 +52,12 @@ const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
     height: auto;
     transform: translateX(var(--stop));
     --stop: 97%;
-    animation: crossing 31s linear infinite;
+    animation: crossing 18s linear infinite;
   }
   :global([data-scene="night"]) .train { --stop: 4%; filter: brightness(.9) saturate(1.15); }
   @keyframes crossing {
-    0%, 28% { transform: translateX(var(--stop)); }
-    28% { animation-timing-function: ease-in; }
-    47% { transform: translateX(100cqw); animation-timing-function: step-end; }
-    47.2%, 67% { transform: translateX(-100%); }
-    67% { animation-timing-function: ease-out; }
-    91%, 100% { transform: translateX(var(--stop)); }
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100cqw); }
   }
   .precipitation { container-type: size; display: none; position: absolute; inset: 0; }
   :global([data-weather]) .precipitation { display: block; }
@@ -84,7 +82,7 @@ const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
     :global(html[data-weather="snow"]:not([data-paused])) .precipitation i { animation-duration: 7s; }
   }
   @keyframes fall { to { transform: translate(-6cqw, calc(100cqh + 12px)) skewX(-12deg); } }
-  :global([data-paused]) .train, :global(html:has(#clock:disabled)) .train { animation-play-state: paused; }
+  :global([data-paused]) .train { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) { .train { animation: none; } }
   @media (max-width: 760px) {
     .scene {
