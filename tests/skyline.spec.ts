@@ -121,6 +121,14 @@ for (const width of [320, 390, 430, 760]) {
     // The Shard's tip is 34% down the mobile artwork. Check the full disc,
     // including both sides of the sunrise and sunset handoffs.
     const slider = page.getByRole('slider');
+    for (const control of await page.locator('.celestial').all()) {
+      const size = await control.evaluate(el => {
+        const { width, height } = getComputedStyle(el);
+        return { width: parseFloat(width), height: parseFloat(height) };
+      });
+      expect(size.width).toBeGreaterThanOrEqual(44);
+      expect(size.height).toBeGreaterThanOrEqual(44);
+    }
     await slider.press('Home');
     for (let step = 0; step < 48; step++) {
       const body = await slider.getAttribute('data-body');
@@ -130,8 +138,6 @@ for (const width of [320, 390, 430, 760]) {
       expect(disc.y + disc.height).toBeLessThan(sky.y + sky.height * .34);
       expect(disc.x + disc.width / 2).toBeCloseTo(target.x + target.width / 2, 0);
       expect(disc.y + disc.height / 2).toBeCloseTo(target.y + target.height / 2, 0);
-      expect(target.width).toBeGreaterThanOrEqual(44);
-      expect(target.height).toBeGreaterThanOrEqual(44);
       await slider.press('ArrowRight');
     }
   });

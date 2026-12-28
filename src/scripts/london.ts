@@ -10,9 +10,20 @@ let mode = 'auto';
 let daylight: boolean | undefined;
 let skyMinutes = 720;
 const path = document.querySelector<HTMLElement>('.sun-path');
-const visualPath = document.querySelector<HTMLElement>('.celestial-visual-path');
+const orbitPaths = document.querySelectorAll<HTMLElement>('.time-path');
+const heroStyle = path?.parentElement?.style;
+const sceneStyle = document.querySelector<HTMLElement>('.scene')?.style;
 const bodies = [...document.querySelectorAll<HTMLElement>('.celestial')];
-let drag: { id: number; x: number; y: number; startX: number; startY: number; xSign: number; ySign: number; xWeight: number; yWeight: number; moved: boolean } | undefined;
+const sceneOptions = document.querySelectorAll<HTMLInputElement>('input[name="scene"]');
+const mobileLayout = window.matchMedia('(max-width: 760px)');
+let previousLighting: { night: number; mobile: boolean } | undefined;
+let sliderMinute = -1;
+let activeBody: 'sun' | 'moon' | undefined;
+let drag: {
+  id: number; x: number; y: number; startX: number; startY: number;
+  minutes: number; minutesPerX: number; minutesPerY: number; moved: boolean;
+} | undefined;
+let dragFrame = 0;
 
 // The two illustrated plates are blended; the sun and moon orbit on opposite
 // sides, so each rises as the other descends behind the skyline.
@@ -22,84 +33,129 @@ function mixColours(from: number[], to: number[], amount: number) {
 function clamp(value: number) { return Math.max(0, Math.min(1, value)); }
 function smooth(value: number) { const t = clamp(value); return t * t * (3 - 2 * t); }
 
+function setLighting(nightOpacity: number) {
+  const mobile = mobileLayout.matches;
+  if (previousLighting?.night === nightOpacity && previousLighting.mobile === mobile) return;
+  previousLighting = { night: nightOpacity, mobile };
+  const tint = .23 * Math.sin(Math.PI * nightOpacity);
+  const sky = mixColours(mixColours([254, 239, 219], [3, 5, 31], nightOpacity), [255, 133, 95], tint);
+  const dayGround = mobile ? [16, 26, 42] : [18, 28, 44];
+  const ground = mixColours(mixColours(dayGround, [2, 5, 27], nightOpacity), [255, 133, 95], tint);
+  heroStyle?.setProperty('--sky', `rgb(${sky.join(' ')})`);
+  root.style.setProperty('--ground', `rgb(${ground.join(' ')})`);
+  sceneStyle?.setProperty('--night-opacity', String(nightOpacity));
+  sceneStyle?.setProperty('--sunset-tint', String(tint));
+  const scene = nightOpacity > .5 ? 'night' : 'day';
+  if (root.dataset.scene !== scene) root.dataset.scene = scene;
+}
+
 function setSky(minutes: number) {
   skyMinutes = ((minutes % 1440) + 1440) % 1440;
   const angle = (skyMinutes / 60 - 6) * Math.PI / 12;
   const altitude = Math.sin(angle);
-  const x = 77 + 12 * Math.cos(angle);
-  const y = 49 - 24 * altitude;
-  const nightOpacity = smooth((.20 - altitude) / .40);
-  const tint = .23 * Math.sin(Math.PI * nightOpacity);
-  const sky = mixColours(mixColours([254, 239, 219], [3, 5, 31], nightOpacity), [255, 133, 95], tint);
-  const dayGround = window.matchMedia('(max-width: 760px)').matches ? [16, 26, 42] : [18, 28, 44];
-  const ground = mixColours(mixColours(dayGround, [2, 5, 27], nightOpacity), [255, 133, 95], tint);
-  root.style.setProperty('--sky', `rgb(${sky.join(' ')})`);
-  root.style.setProperty('--ground', `rgb(${ground.join(' ')})`);
-  root.style.setProperty('--night-opacity', String(nightOpacity));
-  root.style.setProperty('--sunset-tint', String(tint));
-  root.style.setProperty('--sun-x', `${x}%`);
-  root.style.setProperty('--sun-y', `${y}%`);
-  root.style.setProperty('--moon-x', `${154 - x}%`);
-  root.style.setProperty('--moon-y', `${98 - y}%`);
+  const x = String(77 + 12 * Math.cos(angle));
+  const y = String(49 - 24 * altitude);
+  setLighting(smooth((.20 - altitude) / .40));
   // Only one body is visible at the horizon. A small minimum opacity keeps
   // the newly risen body discoverable and draggable during the handoff.
-  root.style.setProperty('--sun-opacity', String(altitude >= 0 ? .4 + .6 * smooth(altitude / .09) : 0));
-  root.style.setProperty('--moon-opacity', String(altitude < 0 ? .4 + .6 * smooth(-altitude / .09) : 0));
-  root.dataset.scene = nightOpacity > .5 ? 'night' : 'day';
-  const hours = Math.floor(skyMinutes / 60);
-  const mins = Math.floor(skyMinutes % 60);
-  const label = hours < 5 ? 'night' : hours < 7 ? 'sunrise' : hours < 12 ? 'morning' : hours < 17 ? 'afternoon' : hours < 19 ? 'sunset' : 'night';
-  const value = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}, ${label}`;
+  const opacity = String(.4 + .6 * smooth(Math.abs(altitude) / .09));
+  for (const orbit of orbitPaths) {
+    orbit.style.setProperty('--sun-x', x);
+    orbit.style.setProperty('--sun-y', y);
+    orbit.style.setProperty('--sun-opacity', altitude >= 0 ? opacity : '0');
+    orbit.style.setProperty('--moon-opacity', altitude < 0 ? opacity : '0');
+  }
+
+  const minute = Math.floor(skyMinutes);
+  if (minute !== sliderMinute) {
+    sliderMinute = minute;
+    const hours = Math.floor(minute / 60);
+    const mins = minute % 60;
+    const label = hours < 5 ? 'night' : hours < 7 ? 'sunrise' : hours < 12 ? 'morning' : hours < 17 ? 'afternoon' : hours < 19 ? 'sunset' : 'night';
+    const value = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}, ${label}`;
+    for (const body of bodies) {
+      body.setAttribute('aria-valuenow', String(minute));
+      body.setAttribute('aria-valuetext', value);
+    }
+  }
   const active = altitude >= 0 ? 'sun' : 'moon';
-  for (const body of bodies) {
-    body.setAttribute('aria-valuenow', String(Math.floor(skyMinutes)));
-    body.setAttribute('aria-valuetext', value);
-    const visible = body.dataset.body === active;
-    body.tabIndex = visible ? 0 : -1;
-    body.setAttribute('aria-hidden', String(!visible));
+  if (active !== activeBody) {
+    activeBody = active;
+    for (const body of bodies) {
+      const visible = body.dataset.body === active;
+      body.tabIndex = visible ? 0 : -1;
+      body.setAttribute('aria-hidden', String(!visible));
+    }
   }
 }
 
 function setManualSky(minutes: number) {
-  mode = 'custom';
-  document.querySelectorAll<HTMLInputElement>('input[name="scene"]').forEach(input => { input.checked = false; });
+  if (mode !== 'custom') {
+    mode = 'custom';
+    sceneOptions.forEach(input => { input.checked = false; });
+  }
   setSky(minutes);
 }
 
 path?.addEventListener('pointerdown', event => {
   const body = (event.target as Element).closest<HTMLElement>('.celestial');
-  if (!body) return;
+  if (!body || drag) return;
   event.preventDefault();
   const direction = body.dataset.body === 'sun' ? 1 : -1;
   const angle = (skyMinutes / 60 - 6) * Math.PI / 12;
   const horizontal = -Math.sin(angle) * direction;
   const vertical = -Math.cos(angle) * direction;
+  const xWeight = .25 + .75 * Math.abs(horizontal);
+  const yWeight = .25 + .75 * Math.abs(vertical);
+  const weight = xWeight + yWeight;
+  // Measure once before the gesture writes styles, to avoid forced layout on pointer moves.
+  const xMinutes = 720 / Math.max(path.clientWidth * .24, 100);
+  const yMinutes = 720 / Math.max(path.clientHeight * .48, 100);
   drag = {
     id: event.pointerId, x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY,
-    xSign: horizontal < 0 ? -1 : 1, ySign: Math.abs(vertical) < .05 ? 1 : Math.sign(vertical),
-    xWeight: .25 + .75 * Math.abs(horizontal), yWeight: .25 + .75 * Math.abs(vertical), moved: false,
+    minutes: skyMinutes,
+    minutesPerX: xMinutes * (horizontal < 0 ? -1 : 1) * xWeight / weight,
+    minutesPerY: yMinutes * (Math.abs(vertical) < .05 ? 1 : Math.sign(vertical)) * yWeight / weight,
+    moved: false,
   };
   path.setPointerCapture(event.pointerId);
 });
+
+function renderDrag() {
+  dragFrame = 0;
+  if (drag) setManualSky(drag.minutes);
+}
+
 path?.addEventListener('pointermove', event => {
   if (!drag || event.pointerId !== drag.id) return;
   const dx = event.clientX - drag.x;
   const dy = event.clientY - drag.y;
-  if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 3) drag.moved = true;
-  if (drag.moved) {
+  if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 3) {
+    drag.moved = true;
     path.dataset.used = '';
+  }
+  if (drag.moved) {
     // Follow the orbit's local direction, while accepting either axis even
     // near the top or horizon. Keep that direction through a single gesture
     // so the sun-to-moon handoff does not reverse the drag unexpectedly.
-    const xMinutes = dx * drag.xSign * 720 / Math.max(path.clientWidth * .24, 100);
-    const yMinutes = dy * drag.ySign * 720 / Math.max(path.clientHeight * .48, 100);
-    setManualSky(skyMinutes + (xMinutes * drag.xWeight + yMinutes * drag.yWeight) / (drag.xWeight + drag.yWeight));
+    drag.minutes += dx * drag.minutesPerX + dy * drag.minutesPerY;
+    if (!dragFrame) dragFrame = requestAnimationFrame(renderDrag);
   }
   drag.x = event.clientX;
   drag.y = event.clientY;
 });
-path?.addEventListener('pointerup', () => { drag = undefined; });
-path?.addEventListener('pointercancel', () => { drag = undefined; });
+function finishDrag(event: PointerEvent) {
+  if (event.pointerId !== drag?.id) return;
+  if (dragFrame) {
+    cancelAnimationFrame(dragFrame);
+    renderDrag();
+  }
+  drag = undefined;
+}
+
+path?.addEventListener('pointerup', finishDrag);
+path?.addEventListener('pointercancel', finishDrag);
+path?.addEventListener('lostpointercapture', finishDrag);
 path?.addEventListener('keydown', event => {
   const delta = event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -30 : event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 30 : 0;
   if (delta || event.key === 'Home' || event.key === 'End') {
@@ -166,20 +222,20 @@ async function updateWeather() {
   updateClock();
 }
 
-document.querySelectorAll<HTMLInputElement>('input[name="scene"]').forEach(input => {
+sceneOptions.forEach(input => {
   input.addEventListener('change', () => {
     mode = input.value;
     updateClock();
   });
 });
+mobileLayout.addEventListener('change', () => setSky(skyMinutes));
 
 const pause = document.querySelector<HTMLInputElement>('#pause')!;
 pause.addEventListener('change', () => root.toggleAttribute('data-paused', pause.checked));
 
 clock.disabled = false;
 updateClock();
-if (path) path.dataset.ready = '';
-if (visualPath) visualPath.dataset.ready = '';
+for (const orbit of orbitPaths) orbit.dataset.ready = '';
 setInterval(updateClock, 10_000);
 updateWeather();
 setInterval(updateWeather, 15 * 60_000);

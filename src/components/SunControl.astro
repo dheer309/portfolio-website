@@ -47,6 +47,7 @@ const bodies = [
     position: absolute;
     inset: auto 0 0;
     height: calc(100vw * 790 / 1991);
+    container-type: size;
     pointer-events: none;
     visibility: hidden;
     --disc-size: clamp(35px, 4vw, 60px);
@@ -57,26 +58,26 @@ const bodies = [
   .orbit {
     position: absolute;
     inset: 0;
-    --body-x: var(--orbit-x);
-    --body-y: max(110px, var(--orbit-y));
+    --body-x: calc(var(--orbit-x) * 1cqw);
+    --body-y: max(110px, calc(var(--orbit-y) * 1cqh));
   }
   .sun-orbit {
-    --orbit-x: var(--sun-x, 77%);
-    --orbit-y: var(--sun-y, 25%);
+    --orbit-x: var(--sun-x, 77);
+    --orbit-y: var(--sun-y, 25);
     --body-opacity: var(--sun-opacity, 1);
   }
   .moon-orbit {
-    --orbit-x: var(--moon-x, 77%);
-    --orbit-y: var(--moon-y, 73%);
+    --orbit-x: calc(154 - var(--sun-x, 77));
+    --orbit-y: calc(98 - var(--sun-y, 25));
     --body-opacity: var(--moon-opacity, 0);
   }
   .celestial, .celestial-art {
     position: absolute;
-    left: var(--body-x);
-    top: var(--body-y);
-    transform: translate(-50%, -50%);
+    inset: 0 auto auto 0;
+    transform: translate(var(--body-x), var(--body-y)) translate(-50%, -50%);
     opacity: var(--body-opacity);
   }
+  .celestial-art { will-change: transform; }
   .celestial {
     width: var(--target-size);
     height: var(--target-size);
@@ -115,8 +116,8 @@ const bodies = [
     .time-path { height: calc(100vw * 916 / 1717); }
     /* Keep the mobile arc above the Shard and away from the right branches. */
     .orbit {
-      --body-x: calc(var(--orbit-x) - 5%);
-      --body-y: calc(3% + var(--orbit-y) * .4);
+      --body-x: calc((var(--orbit-x) - 5) * 1cqw);
+      --body-y: calc((3 + var(--orbit-y) * .4) * 1cqh);
     }
     /* The inward side stays clear of the intro and right viewport edge. */
     .sun-hint {

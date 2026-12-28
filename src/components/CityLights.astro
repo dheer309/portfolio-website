@@ -37,21 +37,20 @@ const plates = [
     <defs>
       <clipPath id={`glass-${size}`}><path d={glass} /></clipPath>
       {size === 'desktop' && (
-        <pattern id="terrace-window-art" patternUnits="userSpaceOnUse" width="1983" height="793">
-          <image href={dayArt} width="1983" height="793" />
-        </pattern>
+        <clipPath id="terrace-window-glass">
+          {windows.map(([x, y, width, height]) => <rect x={x} y={y} width={width} height={height} />)}
+        </clipPath>
       )}
     </defs>
     <g transform={size === 'desktop' ? `scale(${1991 / 1983} ${790 / 793})` : undefined}>
+      <!-- Clip one image to all terrace windows to avoid separate pattern fills during the blend. -->
+      {size === 'desktop' && (
+        <image href={dayArt} width="1983" height="793" clip-path="url(#terrace-window-glass)" opacity=".85" />
+      )}
       {windows.map(([x, y, width, height, offset]) => (
-        <g>
-          {size === 'desktop' && (
-            <rect x={x} y={y} width={width} height={height} fill="url(#terrace-window-art)" opacity=".85" />
-          )}
-          <g class="window" style={`animation-delay: -${offset}s`}>
-            <rect x={x} y={y} width={width} height={height} fill="#11162f" />
-            <path d={`M${x + width / 2} ${y}v${height} M${x} ${y + height / 2}h${width}`} stroke="#04091c" stroke-width={width / 6} />
-          </g>
+        <g class="window" style={`animation-delay: -${offset}s`}>
+          <rect x={x} y={y} width={width} height={height} fill="#11162f" />
+          <path d={`M${x + width / 2} ${y}v${height} M${x} ${y + height / 2}h${width}`} stroke="#04091c" stroke-width={width / 6} />
         </g>
       ))}
     </g>

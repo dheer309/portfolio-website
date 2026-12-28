@@ -90,6 +90,25 @@ test('dragging follows the orbit and the sun and moon do not overlap', async ({ 
   await expect(page.getByLabel('Auto')).toBeChecked();
 });
 
+test('releasing the time slider applies drag input waiting for the next frame', async ({ page }) => {
+  await mockWeather(page);
+  await page.clock.install({ time: new Date('2026-12-28T12:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-12-28T12:00:01Z'));
+  await page.goto('/');
+  const slider = page.getByRole('slider');
+  await expect(slider).toHaveAttribute('aria-valuenow', '720');
+  const box = (await slider.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 60, y);
+  await page.mouse.move(x - 120, y);
+  await expect(slider).toHaveAttribute('aria-valuenow', '720');
+  await page.mouse.up();
+  expect(Number(await slider.getAttribute('aria-valuenow'))).toBeGreaterThan(720);
+});
+
 for (const width of [320, 390, 760, 768, 1024, 1440, 1536]) {
   test(`layout fits at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width > 1100 ? 1024 : 844 });
