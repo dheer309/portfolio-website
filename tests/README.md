@@ -5,3 +5,4 @@ Run `npm run build` first, then `npm test`. Playwright serves the built site on 
 - `portfolio.spec.ts` exercises project navigation, weather, scene controls, offline behaviour and responsive layouts.
 - `train.spec.ts` checks train movement by day and night and without JavaScript.
 - `skyline.spec.ts` samples the animation timelines for cloud drift, cat movement and flight paths. It checks pausing and reduced motion across the whole scene.
+- `landmarks.spec.ts` checks London time on the tower, landmark placement and the motion of the wheel and cabins.

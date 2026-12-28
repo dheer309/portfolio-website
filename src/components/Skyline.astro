@@ -1,16 +1,29 @@
 ---
 import ConstructionCrane from './ConstructionCrane.astro';
+import BigBen from './BigBen.astro';
+import LondonEye from './LondonEye.astro';
 
 // Crop the original artwork in its own coordinate system. Empty sky at the
 // same elevation fills the space behind each sprite, including the night gradient.
 const layouts = [
   {
     name: 'desktop', width: 1983, height: 793,
+    tank: [644, 484, 54, 95],
+    foreground: [[620, 560], [648, 560], [648, 576], [718, 576],
+      [912, 587], [912, 576], [925, 576], [925, 570], [957, 570], [957, 576],
+      [973, 576], [973, 592], [1035, 592]],
+    nightForeground: [[620, 559], [650, 559], [650, 574], [720, 574],
+      [915, 584], [915, 569], [930, 569], [930, 563], [958, 563], [958, 569],
+      [974, 569], [974, 588], [1035, 588]],
     birds: [1418, 390, 86, 48], cat: [1861, 434, 79, 55],
     clouds: [[209, 447, 388, 59], [717, 476, 340, 63], [1618, 469, 192, 39]],
   },
   {
     name: 'mobile', width: 1717, height: 916,
+    tank: [528, 357, 82, 135],
+    foreground: [[494, 464], [525, 464], [525, 489], [620, 489], [620, 480],
+      [634, 480], [634, 470], [644, 470], [644, 480], [653, 480],
+      [653, 487], [707, 487], [707, 478], [740, 478]],
     birds: [1117, 210, 118, 58], cat: [1545, 390, 104, 79],
     clouds: [[236, 233, 412, 86], [649, 278, 351, 80], [1246, 260, 286, 61]],
   },
@@ -22,19 +35,28 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
   return `left:${left}%; top:${top}%; width:${100 * w / width}%; height:${100 * h / height}%; --x:${left}cqw; --y:${top}cqh`;
 }
 ---
-{layouts.map(({ name, width, height, birds, cat, clouds }) => (
+{layouts.map(({ name, width, height, birds, cat, clouds, tank, foreground, nightForeground }) => (
   ['day', 'night'].map(time => {
     const clearNight = name === 'desktop' && time === 'night';
+    const artWidth = clearNight ? 1991 : width;
+    const artHeight = clearNight ? 790 : height;
+    const roofs = clearNight && nightForeground ? nightForeground : foreground;
+    const edge = roofs.map(([x, y]) => `${(100 * x / artWidth).toFixed(3)}% ${(100 * y / artHeight).toFixed(3)}%`).join(', ');
     return (
       <div class:list={['plate', name, time]}>
         {clearNight
-          ? <span class="roof" style={crop([1859, 448, 79, 42], 1991, 790)} />
+          ? <span class="roof" style={crop([1859, 448, 79, 42], artWidth, artHeight)} />
           : <>
             <span class="roof" style={crop(cat, width, height)} />
             <span class="birds" style={crop(birds, width, height)} />
             {time === 'day' && clouds.map(bounds => <span class="cloud" style={crop(bounds, width, height)} />)}
           </>}
-        <ConstructionCrane size={name} time={time} width={clearNight ? 1991 : width} height={clearNight ? 790 : height} />
+        <ConstructionCrane size={name} time={time} width={artWidth} height={artHeight} />
+        <div class="roofline" style={`clip-path: polygon(0 0, ${edge}, 100% 0)`}>
+          <span class="tank" style={crop(tank, artWidth, artHeight)} />
+          <div class="westminster"><BigBen size={name} time={time} /></div>
+          <div class="south-bank"><LondonEye size={name} time={time} /></div>
+        </div>
       </div>
     );
   })
@@ -50,7 +72,38 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
   .desktop.night { --art: var(--night); }
   .mobile.day { --art: var(--small-day); }
   .mobile.night { --art: var(--small-night); }
-  .night { opacity: var(--night-opacity, var(--initial-night, 0)); }
+  .plate.night { opacity: var(--night-opacity, var(--initial-night, 0)); }
+  /* Both landmarks sit behind the same painted roofline. */
+  .roofline { position: absolute; inset: 0; }
+  .westminster, .south-bank {
+    position: absolute;
+    /* Match the softness of the distant buildings as the artwork scales. */
+    filter: blur(max(.2px, .028cqw));
+  }
+  .westminster {
+    left: 34.2%;
+    top: 61.6%;
+    width: 1.55%;
+    opacity: .9;
+  }
+  .south-bank {
+    left: 37.2%;
+    bottom: 27.3%;
+    width: 4.7%;
+    translate: 0 22%;
+  }
+  .mobile .westminster {
+    left: 31.3%;
+    top: 39.4%;
+    width: 2.55%;
+  }
+  .mobile .south-bank {
+    /* Keep the whole wheel to the left of the nearer TV aerial. */
+    left: 35.4%;
+    bottom: 46.7%;
+    width: 7.9%;
+    translate: 0 18%;
+  }
   @media (min-width: 761px) { .mobile { display: none; } }
   @media (max-width: 760px) { .desktop { display: none; } }
   span, .cloud::before {
@@ -60,7 +113,10 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
   .roof { background-position-x: -85cqw; }
   .mobile .roof { background-size: 200cqw 100cqh; background-position-x: -174cqw; }
   .birds { background-position-x: -46cqw; }
-  .cloud { background: #feefdb; }
+  /* Fill the old water tank's footprint with sky at the same elevation. */
+  .desktop.night .tank { background-size: 200cqw 100cqh; background-position-x: -72cqw; }
+  .mobile .tank { background-position-x: -38.2cqw; }
+  .desktop.day .tank, .cloud { background: #feefdb; }
   .cloud:last-child::before { translate: -4cqw 0; }
   .mobile .cloud:nth-child(4) { --travel: 2.8cqw; }
   .mobile .cloud:nth-child(3) { --travel: 2cqw; }

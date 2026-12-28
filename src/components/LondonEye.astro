@@ -1,0 +1,79 @@
+---
+interface Props {
+  size: string;
+  time: string;
+}
+
+const { size, time } = Astro.props;
+const cabin = `eye-cabin-${size}-${time}`;
+function point(radius: number, turn: number) {
+  const angle = turn * 2 * Math.PI;
+  return [Math.round(radius * Math.sin(angle)), Math.round(-radius * Math.cos(angle))];
+}
+const stations = Array.from({ length: 32 }, (_, i) => point(95, i / 32));
+const cables = stations.map(([x, y]) => `M0 0L${x} ${y}`).join('');
+// Two triangular braces between each pair of cabins.
+const braces = Array.from({ length: 128 }, (_, i) => point(i % 2 ? 88 : 92, i / 128)).join(' ');
+---
+<svg class:list={['london-eye', time]} viewBox="0 0 200 200" aria-hidden="true">
+  <defs>
+    <g id={cabin}>
+      <path fill="var(--steel)" d="M-6-2h2v-2h8v2h2v4H4v2h-8V2h-2z" />
+      <path fill="var(--glass)" d="M-5-2h10v4H-5z" />
+      <path fill="var(--light)" d="M-4-2h3v3h-3zm5 0h2v2H1z" />
+      <path fill="var(--edge)" d="M-3-4h6v1h-6z" />
+    </g>
+  </defs>
+  <!-- Foreshorten the whole assembly, keeping rotation in the wheel's plane. -->
+  <g transform="translate(100 100) scale(.9 1)">
+    <g fill="none">
+      <path stroke="var(--steel)" stroke-width="7" d="M-28 102L6 0l48 102" />
+      <path stroke="var(--edge)" stroke-width="3" d="M-29 102L5 0l48 102" />
+      <path stroke="var(--cable)" stroke-width="1.5" d="M6 0l65 102M6 0l59 102" />
+    </g>
+    <g class="eye-wheel">
+      <g fill="none">
+        <path d={cables} stroke="var(--cable)" stroke-width=".95" />
+        {time === 'night' && <circle r="90" stroke="#fb5466" stroke-width="13" opacity=".13" />}
+        <circle r="90" stroke="var(--steel)" stroke-width="5.5" />
+        <circle r="90" stroke="var(--edge)" stroke-width="3.5" />
+        <polygon points={braces} stroke="var(--rim)" stroke-width="1.25" />
+        <circle r="88" stroke="var(--rim)" stroke-width="1.5" />
+      </g>
+      {stations.map(([x, y]) => (
+        <g transform={`translate(${x} ${y})`}>
+          <use href={`#${cabin}`} />
+        </g>
+      ))}
+    </g>
+    <path fill="var(--steel)" d="M-7-4h3v-3H9v3h3v8H9v3H-4V4h-3z" />
+    <path fill="var(--edge)" d="M-5-3h2v-2H9v2H5v6H3v2h-6V3h-2zM7 0h4v3H7z" />
+    <path fill="var(--steel)" d="M-3-3h6v6h-6z" />
+    <path fill="var(--light)" d="M-2-2h4v4h-4z" />
+  </g>
+</svg>
+
+<style>
+  .london-eye {
+    display: block;
+    width: 100%;
+    --steel: #796c86;
+    --glass: #aaa3b2;
+    --light: #fff0ce;
+    --edge: #ffd5b0;
+    --cable: #c5adb0;
+    --rim: #ac8c91;
+  }
+  .night {
+    --steel: #494979;
+    --glass: #c37888;
+    --light: #ffe1ae;
+    --edge: #ff9992;
+    --cable: #494779;
+    --rim: #e24e64;
+  }
+  .eye-wheel, use { animation: eye-turn 140s linear infinite; }
+  /* The wheel moves each mount. Only the cabin turns back about its own origin. */
+  use { animation-direction: reverse; }
+  @keyframes eye-turn { to { transform: rotate(1turn); } }
+</style>

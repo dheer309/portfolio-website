@@ -1,0 +1,114 @@
+---
+interface Props {
+  size: string;
+  time: string;
+}
+
+const { size, time } = Astro.props;
+const night = time === 'night';
+const dial = `dial-${size}-${time}`;
+---
+<svg class:list={['big-ben', { night }]} viewBox="0 0 60 220" aria-hidden="true">
+  <defs>
+    <radialGradient id={dial}>
+      <stop offset=".48" stop-color={night ? '#fff6c4' : '#fff6e5'} />
+      <stop offset="1" stop-color={night ? '#ffd175' : '#f0d8bf'} />
+    </radialGradient>
+    {night && (
+      <radialGradient id={`${dial}-glow`}>
+        <stop stop-color="#ffce67" stop-opacity=".85" />
+        <stop offset=".5" stop-color="#ffa235" stop-opacity=".43" />
+        <stop offset="1" stop-color="#fe7a25" stop-opacity="0" />
+      </radialGradient>
+    )}
+    <g id={`${dial}-pinnacle`}>
+      <path fill="var(--shadow)" d="M-1 42h2v6h1v5h2v12h-8V53h2v-5h1z" />
+      <path fill="var(--stone)" d="M-1 43h1v6h1v5h1v9h-5v-9h1v-5h1z" />
+      <path fill="var(--trim)" d="M-2 48h3v2h-3zM-4 53h7v2h-7zM-3 57h2v5h-2z" />
+      <path fill="var(--slate)" d="M0 56h2v5H0z" />
+    </g>
+  </defs>
+
+  <!-- Gilded finial, lantern and the two pitches of the slate roof. -->
+  <path fill="var(--trim)" d="M29 0h2v5h2v2h-2v5h-2V7h-2V5h2z" />
+  <path fill="var(--slate)" d="M28 9h4v6h2v4h2v3h2v3h-2v9h1v7h2v6h2v5h3v4h3v3h5v5H7v-5h5v-3h3v-4h3v-5h2v-6h2v-7h2v-9h-2v-3h2v-3h2v-4h2z" />
+  <path fill="var(--ridge)" d="M28 11h2v8h-2v4h-4v-4h2v-4h2zM23 34h7v8h-1v9h-1v6h-1v5H10v-3h4v-3h3v-4h3v-6h2v-5h1z" />
+  <path fill="var(--slate)" d="M25 35h2v7h-1v5h-1v6h-2v5h-2v4h-3v-5h2v-5h2v-6h2v-5h1z" />
+  <path fill="var(--shadow)" d="M32 34h2v8h2v6h1v5h2v5h3v4h-4v-4h-2v-5h-2v-5h-1v-6h-1z" />
+  <path fill="var(--trim)" d="M22 22h13v2H22zM22 32h14v2H22zM20 43h16v1H20zM15 54h23v1H15zM24 36h2v4h-2zM21 47h2v4h-2zM30 47h2v4h-2zM14 58h3v3h-3zM26 58h3v3h-3z" />
+  <path fill="var(--lamp)" d="M25 25h4v6h-4zM31 25h3v6h-3z" />
+  {night && <circle cx="29" cy="28" r="13" fill={`url(#${dial}-glow)`} />}
+
+  <!-- Stone piers, recessed lancet windows and the shaded return. -->
+  <path fill="var(--shadow)" d="M5 64h50v156H5z" />
+  <path fill="var(--stone)" d="M6 65h39v155H6z" />
+  <path fill="var(--edge)" d="M6 67h3v153H6zM41 67h3v153h-3zM12 131h26v89H12z" />
+  <path fill="var(--slate)" d="M10 68h30v11H10zM47 68h6v11h-6zM47 132h5v88h-5zM12 133h26v87H12z" />
+  <path fill="var(--lamp)" d="M11 71h1v-2h1v2h1v7h-3zM17 71h1v-2h1v2h1v7h-3zM23 71h1v-2h1v2h1v7h-3zM29 71h1v-2h1v2h1v7h-3zM35 71h1v-2h1v2h1v7h-3zM48 70h2v8h-2z" />
+  <path fill="var(--edge)" d="M15 67h1v11h-1zM21 67h1v11h-1zM27 67h1v11h-1zM33 67h1v11h-1z" />
+  <path fill="var(--stone)" d="M11 134h3v86h-3zM18 136h3v84h-3zM25 134h3v86h-3zM32 136h3v84h-3zM39 134h2v86h-2zM10 154h31v5H10zM10 178h31v5H10zM10 202h31v5H10z" />
+  <path fill="var(--trim)" d="M10 154h30v2H10zM10 178h30v2H10zM10 202h30v2H10zM10 135h2v17h-2zM39 135h2v17h-2z" />
+  <path fill="var(--lamp)" d="M15 143h2v8h-2zM29 143h2v8h-2zM22 165h2v9h-2zM36 165h2v9h-2zM15 190h2v8h-2zM29 190h2v8h-2z" />
+
+  <path fill="var(--edge)" d="M12 133h27v3H12zM12 159h27v2H12zM12 183h27v2H12zM13 137h1v15h-1zM19 137h1v15h-1zM26 137h1v15h-1zM33 137h1v15h-1zM19 162h1v14h-1zM26 162h1v14h-1zM33 162h1v14h-1z" />
+  <path fill="var(--stone)" d="M14 136h4v3h-1v-2h-2v2h-1zM21 136h4v3h-1v-2h-2v2h-1zM28 136h4v3h-1v-2h-2v2h-1zM35 136h4v3h-1v-2h-2v2h-1z" />
+  <path fill="var(--shadow)" d="M5 130h38v2H5zM8 140h3v2H8zM6 150h3v2H6zM8 166h3v2H8zM41 146h4v2h-4zM41 158h3v2h-3zM42 176h3v2h-3zM5 156h38v2H5zM5 180h38v2H5z" />
+  <path fill="var(--ridge)" d="M44 135h2v19h-2zM44 159h2v19h-2zM44 183h2v19h-2zM43 154h12v2H43zM43 178h12v2H43zM52 132h2v4h-2z" />
+  <path fill="var(--stone)" d="M48 143h2v8h-2zM48 165h2v9h-2zM48 190h2v8h-2z" />
+
+  <!-- Pinnacles and projecting cornices frame the clock stage. -->
+  <path fill="var(--shadow)" d="M3 62h54v5H3zM1 79h58v6H1zM1 124h58v6H1zM5 85h50v39H5z" />
+  <use href={`#${dial}-pinnacle`} x="5" />
+  <use href={`#${dial}-pinnacle`} x="45" />
+  <use href={`#${dial}-pinnacle`} x="55" y="2" />
+  <path fill="var(--stone)" d="M4 82h42v43H4zM9 62h2v-3h2v3h4v-3h2v3h4v-3h2v3h4v-3h2v3h4v-3h2v3h5v3H9z" />
+  <path fill="var(--trim)" d="M3 62h44v2H3zM1 79h47v2H1zM1 124h47v2H1zM5 84h2v39H5zM43 84h2v39h-2z" />
+  <path fill="var(--ridge)" d="M47 62h10v2H47zM48 79h11v2H48zM48 124h11v2H48z" />
+  <path fill="var(--slate)" d="M8 85h34v37H8z" />
+  <path fill="var(--edge)" d="M8 85h6v3h-3v3H8zM42 85v6h-3v-3h-3v-3zM8 122v-6h3v3h3v3zM42 122h-6v-3h3v-3h3z" />
+  <path fill="var(--shadow)" d="M3 82h43v2H3zM4 92h3v2H4zM4 114h3v2H4zM42 92h4v2h-4zM42 114h4v2h-4z" />
+  <path fill="var(--lamp)" d="M12 89h2v2h-2zM36 89h2v2h-2zM12 117h2v2h-2zM36 117h2v2h-2zM9 127h4v1H9zM17 127h4v1h-4zM25 127h4v1h-4zM33 127h4v1h-4zM41 127h4v1h-4z" />
+  {night && <circle cx="25" cy="104" r="33" fill={`url(#${dial}-glow)`} />}
+
+  <g id={`${dial}-face`}>
+    <circle cx="25" cy="104" r="18" fill="var(--ink)" stroke="var(--trim)" stroke-width="2" />
+    <circle cx="25" cy="104" r="16.5" fill={`url(#${dial})`} />
+    <circle cx="25" cy="104" r="14.5" fill="none" stroke="var(--ink)" stroke-width="3.5"
+      pathLength="60" stroke-dasharray="1.4 3.6" stroke-dashoffset=".7" />
+    <g fill="var(--ink)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round">
+      <path class="hour-hand" d="M23.5 105v-9l1.5-2.5 1.5 2.5v9z" />
+      <path class="minute-hand" d="M24 106V91l1-2 1 2v15z" />
+      <circle cx="25" cy="104" r="2" />
+    </g>
+  </g>
+  <use href={`#${dial}-face`} transform="translate(46.25 0) scale(.19 1)" opacity={night ? '.82' : '.65'} />
+</svg>
+
+<style>
+  .big-ben {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    --slate: #706782;
+    --ridge: #98829a;
+    --stone: #d6a384;
+    --edge: #efbf93;
+    --shadow: #907285;
+    --trim: #fac68e;
+    --lamp: #e3a97d;
+    --ink: #433c56;
+  }
+  .night {
+    --slate: #1e2141;
+    --ridge: #524960;
+    --stone: #965653;
+    --edge: #cb7551;
+    --shadow: #29213c;
+    --trim: #ffb553;
+    --lamp: #ffda76;
+    --ink: #272238;
+  }
+  .hour-hand, .minute-hand { transform-origin: 25px 104px; }
+  .hour-hand { transform: rotate(var(--hour-angle, 0deg)); }
+  .minute-hand { transform: rotate(var(--minute-angle, 0deg)); }
+</style>
