@@ -6,7 +6,7 @@
   --sky: var(--paper);
   --text: var(--ink);
   --gutter: 17.7vw;
-  --nav-top: max(8px, 3.6vw - 22px);
+  --nav-top: max(8px, 3.5vw - 22px);
   --link-size: clamp(1rem, 1.4vw, 1.625rem);
   --display: 'Crimson Pro Variable', Georgia, serif;
   font-family: 'Figtree Variable', sans-serif;
@@ -47,7 +47,7 @@ a:hover, article a, .back { text-decoration: underline; text-underline-offset: .
   font-size: var(--link-size);
   font-weight: 470;
 }
-.topline { margin-right: -3.5vw; }
+.topline { margin-right: -3.5vw; letter-spacing: .01em; }
 nav { gap: 3.45vw; }
 nav a { display: inline-block; padding-block: .55em; }
 h1, h2 { font-family: var(--display); font-weight: 500; line-height: 1.04; }
@@ -64,7 +64,7 @@ h1 {
 }
 .work { padding-block: 3.25vw max(4vw, 3rem); }
 h2 { font-size: clamp(2rem, 2.95vw, 4rem); letter-spacing: -.01em; }
-.section-heading { margin-bottom: 1.18vw; }
+.section-heading { margin-bottom: 1.26vw; }
 .section-heading a, .mobile-cv {
   padding: .35em 0 .13em;
   border-bottom: 2px solid;
@@ -74,6 +74,10 @@ h2 { font-size: clamp(2rem, 2.95vw, 4rem); letter-spacing: -.01em; }
 .mobile-cv { display: none; }
 .projects { list-style: none; padding: 0; }
 .projects li + li { border-top: 1px solid #667082; }
+@media (min-width: 761px) {
+  .projects li + li { border-top: 1px solid #505a6c; box-shadow: inset 0 1px #444d60; }
+  .projects li + li a { min-height: max(63px, calc(5.3vw - 1px)); }
+}
 .projects a {
   display: grid;
   grid-template-columns: 6.05vw 16.3vw 1fr auto;

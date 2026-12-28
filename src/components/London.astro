@@ -31,6 +31,9 @@ const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
     pointer-events: none;
     overflow: hidden;
   }
+  @media (min-width: 761px) {
+    :global([data-scene="day"]) .scene { filter: brightness(1.008); }
+  }
   :global([data-scene="night"]) .scene { background-image: var(--night); }
   .track {
     position: absolute;

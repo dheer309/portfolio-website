@@ -107,7 +107,7 @@ Align the clock, name and work section to the left gutter. Leave 13.4vw on the r
 
 ## Shapes
 
-Draw project icons on a crisp 24 × 24 grid. Separate adjacent rows with a single 1px rule. Reserve rounded corners for the weather popover.
+Draw project icons on a crisp 24 × 24 grid. Separate rows with a 1px rule on mobile. On desktop, give the rule a second, slightly darker edge. Reserve rounded corners for the weather popover.
 
 ## Components
 
