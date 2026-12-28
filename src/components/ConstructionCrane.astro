@@ -1,4 +1,7 @@
 ---
+import CraneFloor from './CraneFloor.astro';
+import { constructionDuration } from './crane-motion';
+
 interface Props {
   size: string;
   time: string;
@@ -13,12 +16,12 @@ const { size, time, width, height } = Astro.props;
 const mobile = size === 'mobile';
 const night = time === 'night';
 const layout = mobile
-  ? { x: 1313, y: 428, scale: 1.24, west: [-55, 29], east: [33, night ? 42 : 40],
+  ? { x: 1313, y: 428, scale: 1.24, west: [-55, 29], east: [28, 49],
       patches: [[1241, 365, 178, 63, 655], [1248, 428, 30, 8, 666]] }
   : night
-    ? { x: 1552, y: 539, scale: 1, west: [-29, 46], east: [61, 34],
+    ? { x: 1552, y: 539, scale: 1, west: [-29, 46], east: [63, 34],
         patches: [[1502, 485, 142, 54, 1342], [1506, 539, 29, 8, 1370], [1598, 539, 14, 19, 1639]] }
-    : { x: 1546, y: 542, scale: 1, west: [-26, 41], east: [61, 32],
+    : { x: 1546, y: 542, scale: 1, west: [-26, 41], east: [65, 32],
         patches: [[1508, 506, 115, 36, 1350], [1510, 542, 20, 6, 1350], [1593, 542, 13, 17, 1639]] };
 
 function skyPatch([x, y, w, h, sampleX]: number[]) {
@@ -28,20 +31,44 @@ function skyPatch([x, y, w, h, sampleX]: number[]) {
 }
 
 const { x, y, scale, west, east, patches } = layout;
-const dockHeight = 6;
-const greenhouseBottom = 18;
-const westDepth = west[1] - dockHeight - greenhouseBottom;
-const eastDepth = east[1] - dockHeight - greenhouseBottom;
+const floorHeight = 9;
+const loadBottom = 7;
+const floors = [1, 2, 3];
+const buildY = (floor: number) => east[1] - (floor - 1) * floorHeight;
+const supplyY = (floor: number) => west[1] - (floors.length - floor) * floorHeight;
+const depthVars = floors.map(floor =>
+  `--build-depth-${floor}: ${buildY(floor) - loadBottom};
+   --supply-depth-${floor}: ${supplyY(floor) - loadBottom};`
+).join('');
 ---
 {patches.map(patch => <span class="crane-patch" style={skyPatch(patch)} />)}
 <svg class:list={['construction', time]} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none"
-  style={`--west-trolley: ${-west[0]}; --east-trolley: ${east[0]}; --west-depth: ${westDepth}; --east-depth: ${eastDepth}`}>
+  style={`--west-trolley: ${-west[0]}; --east-trolley: ${east[0]}; --crane-cycle: ${constructionDuration}s; ${depthVars}`}>
   <g transform={`translate(${x} ${y}) scale(${scale})`}>
-    {[west, east].map(([center, roof]) => (
-      <g class="dock" transform={`translate(${center} ${roof})`}>
-        <path class="platform" d="M-19-6h38v3h-9v3H7v-3H-7v3h-3v-3h-9z" />
-        <path class="platform-edge" d="M-18-6h36v1h-36z" />
-        <path class="dock-markers" d="M-18-5h3v2h-3z M15-5h3v2h-3z" />
+    <g transform={`translate(${west[0]} ${west[1]})`} shape-rendering="crispEdges">
+      <path class="staging-deck" d="M-19 0h38v2h-8v6H9V2H-9v6h-2V2h-8z" />
+      <path class="deck-brace" d="M-9 3h18v1H-9z M-8 4h4v1h-4z M4 4h4v1H4z" />
+      <path class="deck-edge" d="M-19 0h38v1h-38z" />
+    </g>
+    <rect class="target-roof" x={east[0] - 18} y={east[1]} width="36" height="3" shape-rendering="crispEdges" />
+    {floors.map(floor => (
+      <g class="staged-floor" data-floor={floor} style={`--transfer: crane-supply-${floor}`}
+        transform={`translate(${west[0]} ${supplyY(floor)})`}>
+        <CraneFloor floor={floor} night={night} />
+        <path class="cargo-wrap" d="M-16-8h32v8h-32z" />
+        <path class="cargo-straps" d="M-9-8h1v8h-1z M8-8h1v8H8z" />
+      </g>
+    ))}
+    {floors.map(floor => (
+      <g class="build-floor" data-floor={floor} style={`--transfer: crane-floor-${floor}`}
+        transform={`translate(${east[0]} ${buildY(floor)})`}>
+        <CraneFloor floor={floor} lit night={night} />
+      </g>
+    ))}
+    {floors.map(floor => (
+      <g transform={`translate(${east[0]} ${buildY(floor)})`} shape-rendering="crispEdges">
+        <path class="seam-spark" style={`--join: crane-join-${floor}`}
+          d="M-16-1h3v-3h1v3h3v1h-3v2h-1V0h-3z M-8-5h1v1h-1z M-17-4h1v1h-1z" />
       </g>
     ))}
 
@@ -70,16 +97,15 @@ const eastDepth = east[1] - dockHeight - greenhouseBottom;
         <path class="hoist-line" d="M0-14v1" />
         <g class="crane-hook">
           <path class="hook-metal" d="M-2-15h4v4h-1v2h-4v-2h2v-1h-1z" />
-          <g class="greenhouse-rig">
-            <path class="slings" d="M-13 2 0-10 13 2" />
-            <g class="greenhouse">
-              <path class="greenhouse-frame" d="M-19 15h2V3h3V0h4v-3h5v-3H5v3h5v3h4v3h3v12h2v3h-38z" />
-              <path class="glass" d="M-14 5h28v10h-28z M-11 2h22v2h-22z M-8-1H8v2H-8z M-4-4h8v2h-8z" />
-              <path class="greenhouse-lamp" d="M-14 5h28v10h-28z M-11 2h22v2h-22z M-8-1H8v2H-8z M-4-4h8v2h-8z" />
-              <path class="plants" d="M-13 15v-4h2V8h2v3h2V9h2v6z M-3 15v-4h2v-2h2v2h2v4z M6 15V9h2V7h2v3h2v5z" />
-              <path class="mullions" d="M-8 4h1v11h-1z M0-5h1v20H0z M7 4h1v11H7z M-15 4h30v1h-30z" />
-              <path class="greenhouse-edge" d="M-17 16h34v1h-34z M-4-6h8v1h-8z" />
-            </g>
+          <g class="load-sling">
+            {floors.map(floor => (
+              <g class="carried-floor" data-floor={floor} style={`--transfer: crane-cargo-${floor}`}>
+                <g transform={`translate(0 ${loadBottom})`}>
+                  <CraneFloor floor={floor} night={night} />
+                </g>
+                <path class="slings" d="M-12-2 0-10 12-2" />
+              </g>
+            ))}
           </g>
         </g>
       </g>
@@ -101,22 +127,18 @@ const eastDepth = east[1] - dockHeight - greenhouseBottom;
     --metal: #aa6148;
     --cutout: #e5ad86;
     --steel: #77616c;
-    --frame: #595b50;
-    --edge: #c1af8f;
-    --glass: #b9bf9a;
-    --foliage: #566b46;
-    --marker: #a96d42;
+    --edge: #b3957b;
+    --roof-line: #8f7e8b;
+    --wrap: #695f67;
     --cable: #8c6e64;
   }
   .night {
     --metal: #52333d;
     --cutout: #8b5346;
     --steel: #514460;
-    --frame: #34334e;
-    --edge: #b18576;
-    --glass: #6b6f8c;
-    --foliage: #394940;
-    --marker: #efa454;
+    --edge: #8b6b62;
+    --roof-line: #373953;
+    --wrap: #211e35;
     --cable: #756583;
   }
   .jib-metal { fill: var(--metal); }
@@ -124,19 +146,24 @@ const eastDepth = east[1] - dockHeight - greenhouseBottom;
   .stays, .hoist-line, .slings { fill: none; stroke: var(--cable); }
   .stays, .slings { stroke-width: 1.6; }
   .hoist-line { stroke-width: 1.8; }
-  .hook-metal, .platform { fill: var(--steel); }
-  .platform-edge, .greenhouse-edge { fill: var(--edge); }
-  .dock-markers { fill: var(--marker); }
-  .greenhouse-frame, .mullions { fill: var(--frame); }
-  .glass { fill: var(--glass); }
-  .plants { fill: var(--foliage); }
-  .greenhouse-lamp { display: none; }
-  .night .greenhouse-lamp {
-    display: inline;
-    fill: #ffd386;
-    opacity: .86;
-    animation: greenhouse-light var(--crate-trip) linear infinite;
+  .hook-metal, .staging-deck { fill: var(--steel); }
+  .deck-edge { fill: var(--edge); }
+  .deck-brace { fill: var(--roof-line); }
+  .target-roof { fill: var(--roof-line); }
+  .cargo-wrap { fill: var(--wrap); opacity: .56; }
+  .cargo-straps { fill: var(--edge); opacity: .65; }
+  .staged-floor, .build-floor, .carried-floor {
+    animation: var(--transfer) var(--crane-cycle) steps(1, end) infinite;
   }
+  /* Keep the completed facade in the static, reduced-motion scene. */
+  .staged-floor, .carried-floor { visibility: hidden; }
+  .build-floor { visibility: visible; }
+  .seam-spark {
+    fill: #efab67;
+    opacity: 0;
+    animation: var(--join) var(--crane-cycle) linear infinite;
+  }
+  .night .seam-spark { fill: #ffdea0; }
 
   .crane-beacons { display: none; }
   .night .crane-beacons { display: inline; animation: crane-beacon 4s ease-in-out infinite; }
@@ -145,16 +172,15 @@ const eastDepth = east[1] - dockHeight - greenhouseBottom;
   @keyframes crane-beacon { 0%, 25%, 100% { opacity: 1; } 48%, 72% { opacity: .3; } }
 
   /* Turn and pitch the jib in projection. The trolley follows a point on
-     that same arm, while the hoist stays vertical and the greenhouse sways. */
+     that same arm, while the hoist stays vertical and the load sways. */
   @property --crane-turn { syntax: '<number>'; inherits: true; initial-value: 1; }
   @property --crane-pitch { syntax: '<number>'; inherits: true; initial-value: 0; }
   @property --crane-trolley { syntax: '<number>'; inherits: true; initial-value: 61; }
   @property --crane-depth { syntax: '<number>'; inherits: true; initial-value: 10; }
-  .construction { --crate-trip: 28s -2s; }
   .crane-mechanism {
     --crane-trolley: var(--east-trolley);
-    --crane-depth: var(--east-depth);
-    animation: crane-shuttle var(--crate-trip) linear infinite;
+    --crane-depth: 10;
+    animation: crane-travel var(--crane-cycle) ease-in-out infinite;
   }
   .jib { transform: matrix(var(--crane-turn), var(--crane-pitch), 0, 1, 0, 0); }
   .trolley {
@@ -165,28 +191,8 @@ const eastDepth = east[1] - dockHeight - greenhouseBottom;
   }
   .hoist-line { transform-origin: 0 -14px; transform: scaleY(var(--crane-depth)); }
   .crane-hook { transform: translateY(calc(var(--crane-depth) * 1px)); }
-  .greenhouse-rig {
+  .load-sling {
     transform-origin: 0 -10px;
-    animation: greenhouse-sway var(--crate-trip) ease-in-out infinite;
-  }
-
-  @keyframes crane-shuttle {
-    0%, 96%, 100% { --crane-turn: 1; --crane-pitch: 0; --crane-trolley: var(--east-trolley); --crane-depth: var(--east-depth); }
-    10% { --crane-turn: 1; --crane-pitch: 0; --crane-trolley: var(--east-trolley); --crane-depth: var(--east-depth); animation-timing-function: ease-in-out; }
-    24%, 86% { --crane-turn: 1; --crane-pitch: 0; --crane-trolley: var(--east-trolley); --crane-depth: 2; animation-timing-function: ease-in-out; }
-    32%, 78% { --crane-turn: 0; --crane-pitch: -.28; --crane-depth: 4; }
-    39%, 70% { --crane-turn: -1; --crane-pitch: 0; --crane-trolley: var(--west-trolley); --crane-depth: 2; animation-timing-function: ease-in-out; }
-    49%, 60% { --crane-turn: -1; --crane-pitch: 0; --crane-trolley: var(--west-trolley); --crane-depth: var(--west-depth); animation-timing-function: ease-in-out; }
-  }
-  @keyframes greenhouse-sway {
-    0%, 18%, 49%, 64%, 96%, 100% { transform: rotate(0); }
-    30%, 82% { transform: rotate(-9deg); }
-    39%, 75% { transform: rotate(9deg); }
-    44% { transform: rotate(-3deg); }
-    91% { transform: rotate(3deg); }
-  }
-  @keyframes greenhouse-light {
-    0%, 10%, 53%, 60%, 100% { opacity: .86; }
-    13%, 48%, 64%, 95% { opacity: .18; }
+    animation: crane-load-sway var(--crane-cycle) ease-in-out infinite;
   }
 </style>

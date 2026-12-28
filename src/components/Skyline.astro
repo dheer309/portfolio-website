@@ -1,5 +1,6 @@
 ---
 import ConstructionCrane from './ConstructionCrane.astro';
+import { craneKeyframes } from './crane-motion';
 
 // Crop the original artwork in its own coordinate system. Empty sky at the
 // same elevation fills the space behind each sprite, including the night gradient.
@@ -39,6 +40,7 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
     );
   })
 ))}
+<style is:inline set:html={craneKeyframes}></style>
 <style>
   .plate {
     position: absolute;
