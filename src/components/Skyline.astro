@@ -14,11 +14,6 @@ const layouts = [
       [850, 558], [850, 551], [880, 550], [880, 556], [857, 560], [857, 589],
       [912, 587], [912, 576], [925, 576], [925, 570], [957, 570], [957, 576],
       [973, 576], [973, 592], [1035, 592]],
-    nightForeground: [[620, 559], [650, 559], [650, 574], [720, 574], [805, 584],
-      [824, 590], [851, 590], [851, 565], [831, 565], [831, 559],
-      [850, 558], [850, 551], [880, 550], [880, 556], [857, 560], [857, 589],
-      [915, 584], [915, 569], [930, 569], [930, 563], [958, 563], [958, 569],
-      [974, 569], [974, 588], [1035, 588]],
     birds: [1418, 390, 86, 48], cat: [1861, 434, 79, 55],
     clouds: [[209, 447, 388, 59], [717, 476, 340, 63], [1618, 469, 192, 39]],
   },
@@ -39,15 +34,24 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
   return `left:${left}%; top:${top}%; width:${100 * w / width}%; height:${100 * h / height}%; --x:${left}cqw; --y:${top}cqh`;
 }
 ---
-{layouts.map(({ name, width, height, birds, cat, clouds, tank, foreground, nightForeground }) => (
+<svg class="art-filters" width="0" height="0" aria-hidden="true">
+  <filter id="foreground-night-grade" color-interpolation-filters="sRGB">
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0 .004 .04 .08 .14 .21 .30 .46 .73" />
+      <feFuncG type="table" tableValues=".007 .028 .066 .10 .14 .20 .28 .39 .56" />
+      <feFuncB type="table" tableValues=".065 .082 .14 .19 .23 .27 .31 .36 .43" />
+    </feComponentTransfer>
+  </filter>
+</svg>
+{layouts.map(({ name, width, height, birds, cat, clouds, tank, foreground }) => (
   ['day', 'night'].map(time => {
     const clearNight = name === 'desktop' && time === 'night';
     const artWidth = clearNight ? 1991 : width;
     const artHeight = clearNight ? 790 : height;
-    const roofs = clearNight && nightForeground ? nightForeground : foreground;
-    const edge = roofs.map(([x, y]) => `${(100 * x / artWidth).toFixed(3)}% ${(100 * y / artHeight).toFixed(3)}%`).join(', ');
+    const edge = foreground.map(([x, y]) => `${(100 * x / width).toFixed(3)}% ${(100 * y / height).toFixed(3)}%`).join(', ');
     return (
       <div class:list={['plate', name, time]}>
+        {clearNight && <div class="terraces-and-railway" />}
         {clearNight
           ? <span class="roof" style={crop([1859, 448, 79, 42], artWidth, artHeight)} />
           : <>
@@ -61,12 +65,13 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
           <div class="westminster"><BigBen size={name} time={time} /></div>
         </div>
         <div class="south-bank"><LondonEye size={name} time={time} /></div>
-        <img class="near-buildings" src={`/foreground-${name === 'desktop' ? (time === 'day' ? 'london' : 'night') : (time === 'day' ? 'mobile' : 'mobile-night')}.png`} alt="" style={crop(name === 'desktop' ? [735, 545, 155, 80] : [595, 440, 150, 120], artWidth, artHeight)} />
+        <img class="near-buildings" src={`/foreground-${name === 'desktop' ? 'london' : (time === 'day' ? 'mobile' : 'mobile-night')}.png`} alt="" style={crop(name === 'desktop' ? [735, 545, 155, 80] : [595, 440, 150, 120], width, height)} />
       </div>
     );
   })
 ))}
 <style>
+  .art-filters { position: absolute; }
   .plate {
     position: absolute;
     inset: 0;
@@ -78,6 +83,28 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
   .mobile.day { --art: var(--small-day); }
   .mobile.night { --art: var(--small-night); }
   .plate.night { opacity: var(--night-opacity, var(--initial-night, 0)); }
+  /* Align the painted night towers to their daytime outlines. Fade the
+     correction into the surrounding sky and rooftops at the edges. */
+  .desktop.night::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--art) center var(--desktop-landmark-baseline) / 100% var(--desktop-landmark-scale) no-repeat;
+    mask-image: linear-gradient(to right, transparent 47%, black 53% 69%, transparent 75%),
+      linear-gradient(to bottom, transparent 48%, black 56% 73%, transparent 77%);
+    mask-composite: intersect;
+  }
+  /* The two paintings have different houses. Use the daytime geometry with
+     a night colour grade so the roofs, windows and rails line up as light fades. */
+  .terraces-and-railway {
+    position: absolute;
+    inset: 0;
+    background: var(--day) center / 100% 100% no-repeat;
+    mask-image: linear-gradient(to right, transparent 9.1%, black 9.6% 93%, transparent 93.4%),
+      linear-gradient(to bottom, transparent 72%, black 77%);
+    mask-composite: intersect;
+  }
+  .terraces-and-railway, .desktop.night .near-buildings { filter: url(#foreground-night-grade); }
   /* Both landmarks sit behind the same painted roofline. */
   .roofline { position: absolute; inset: 0; }
   .near-buildings { position: absolute; }

@@ -20,7 +20,7 @@ const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
 <div class="scene" aria-hidden="true" style={`--day: url("${dayArt.src}"); --night: url("${nightArt.src}"); --small-day: url("${smallDay.src}"); --small-night: url("${smallNight.src}")`}>
   <Skyline />
   <SkyActivity />
-  <CityLights />
+  <CityLights dayArt={dayArt.src} />
   <RooftopBreeze />
   <RooftopCat />
   <div class="track">
@@ -41,6 +41,8 @@ const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
     inset: 0;
     pointer-events: none;
     overflow: hidden;
+    --desktop-landmark-baseline: 74%;
+    --desktop-landmark-scale: 90%;
   }
   @media (min-width: 761px) {
     :global([data-scene="day"]) .scene { filter: brightness(1.008); }
@@ -54,7 +56,6 @@ const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
     clip-path: inset(0 0 -25%);
     container-type: inline-size;
   }
-  :global([data-scene="night"]) .track { bottom: 9.95%; }
   .train {
     width: 45.7%;
     transform: translateX(var(--stop));
@@ -127,7 +128,7 @@ const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
       position: relative;
       aspect-ratio: 1717 / 916;
     }
-    .track, :global([data-scene="night"]) .track { left: 15.3%; right: 10.7%; bottom: 20.8%; }
+    .track { left: 15.3%; right: 10.7%; bottom: 20.8%; }
     .train, :global([data-scene="night"]) .train { width: 80%; --stop: 12%; }
   }
 </style>

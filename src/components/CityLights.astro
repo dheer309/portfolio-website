@@ -1,6 +1,11 @@
 ---
-// Coordinates are in each night plate's native pixels. The glass paths leave
-// the wooden frames in front of the neighbour as they pass the window.
+interface Props {
+  dayArt: string;
+}
+const { dayArt } = Astro.props;
+
+// The glass paths use the night plates' coordinates, leaving the frames in
+// front of the neighbour as they pass the window.
 const plates = [
   {
     size: 'desktop', viewBox: '0 0 1991 790',
@@ -8,11 +13,13 @@ const plates = [
     room: 'translate(1909 560)',
     // The Shard. The painted crane lights move with the arm.
     beacon: [1300, 451],
+    // The desktop terraces use the shared daytime artwork's coordinates.
     // x, y, width, height, seconds into the cycle.
     windows: [
-      [338, 651, 14, 24, 4], [460, 651, 14, 24, 16], [586, 656, 14, 24, 10],
-      [741, 663, 14, 22, 1], [899, 663, 13, 22, 7], [1083, 674, 12, 19, 13],
-      [1365, 664, 13, 21, 18], [1609, 664, 12, 20, 11], [1779, 666, 15, 21, 2],
+      [323, 666, 17, 26, 4], [386, 665, 17, 27, 16], [764, 672, 18, 20, 10],
+      [814, 672, 15, 20, 1], [869, 672, 14, 20, 18], [900, 672, 12, 20, 7],
+      [1078, 666, 16, 26, 13], [1117, 666, 15, 26, 3],
+      [1584, 665, 16, 26, 11], [1620, 665, 14, 26, 2],
     ],
   },
   {
@@ -32,18 +39,30 @@ const plates = [
   <svg class:list={['city-lights', size]} viewBox={viewBox} preserveAspectRatio="none">
     <defs>
       <clipPath id={`glass-${size}`}><path d={glass} /></clipPath>
+      {size === 'desktop' && (
+        <pattern id="terrace-window-art" patternUnits="userSpaceOnUse" width="1983" height="793">
+          <image href={dayArt} width="1983" height="793" />
+        </pattern>
+      )}
       <radialGradient id={`dimmer-${size}`}>
         <stop offset=".28" stop-color="#110e32" />
         <stop offset="1" stop-color="#160f37" stop-opacity="0" />
       </radialGradient>
     </defs>
     <circle class="beacon" cx={beacon[0]} cy={beacon[1]} r="14" fill={`url(#dimmer-${size})`} />
-    {windows.map(([x, y, width, height, offset]) => (
-      <g class="window" style={`animation-delay: -${offset}s`}>
-        <rect x={x} y={y} width={width} height={height} fill="#11162f" />
-        <path d={`M${x + width / 2} ${y}v${height} M${x} ${y + height / 2}h${width}`} stroke="#04091c" stroke-width={width / 6} />
-      </g>
-    ))}
+    <g transform={size === 'desktop' ? `scale(${1991 / 1983} ${790 / 793})` : undefined}>
+      {windows.map(([x, y, width, height, offset]) => (
+        <g>
+          {size === 'desktop' && (
+            <rect x={x} y={y} width={width} height={height} fill="url(#terrace-window-art)" opacity=".85" />
+          )}
+          <g class="window" style={`animation-delay: -${offset}s`}>
+            <rect x={x} y={y} width={width} height={height} fill="#11162f" />
+            <path d={`M${x + width / 2} ${y}v${height} M${x} ${y + height / 2}h${width}`} stroke="#04091c" stroke-width={width / 6} />
+          </g>
+        </g>
+      ))}
+    </g>
     <g clip-path={`url(#glass-${size})`}>
       <g transform={room}>
         <g class="neighbour" shape-rendering="crispEdges" fill="#25192a">
@@ -64,6 +83,11 @@ const plates = [
   }
   /* Dim the lights already painted into the towers and terraces. */
   .beacon { animation: signal 3.2s ease-in-out infinite; }
+  .desktop .beacon {
+    transform-box: view-box;
+    transform-origin: center var(--desktop-landmark-baseline);
+    scale: 1 var(--desktop-landmark-scale);
+  }
   @keyframes signal {
     0%, 15%, 100% { opacity: 0; }
     42%, 79% { opacity: .94; }
@@ -85,5 +109,7 @@ const plates = [
     .mobile { display: block; }
   }
   @container style(--night-opacity: 0) { .city-lights { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .city-lights { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .beacon, .window, .neighbour { display: none; }
+  }
 </style>
