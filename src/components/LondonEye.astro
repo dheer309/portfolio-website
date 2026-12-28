@@ -17,6 +17,9 @@ const braces = Array.from({ length: 128 }, (_, i) => point(i % 2 ? 88 : 92, i / 
 ---
 <svg class:list={['london-eye', time]} viewBox="0 0 200 200" aria-hidden="true">
   <defs>
+    <filter id={`soft-eye-${size}-${time}`} x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feConvolveMatrix order="3" kernelUnitLength="2" kernelMatrix="1 2 1 2 8 2 1 2 1" divisor="20" edgeMode="duplicate" />
+    </filter>
     <g id={cabin}>
       <path fill="var(--steel)" d="M-6-2h2v-2h8v2h2v4H4v2h-8V2h-2z" />
       <path fill="var(--glass)" d="M-5-2h10v4H-5z" />
@@ -24,6 +27,7 @@ const braces = Array.from({ length: 128 }, (_, i) => point(i % 2 ? 88 : 92, i / 
       <path fill="var(--edge)" d="M-3-4h6v1h-6z" />
     </g>
   </defs>
+  <g filter={size === 'mobile' ? `url(#soft-eye-${size}-${time})` : undefined}>
   <!-- Foreshorten the whole assembly, keeping rotation in the wheel's plane. -->
   <g transform="translate(100 100) scale(.9 1)">
     <g fill="none">
@@ -51,6 +55,7 @@ const braces = Array.from({ length: 128 }, (_, i) => point(i % 2 ? 88 : 92, i / 
     <path fill="var(--steel)" d="M-3-3h6v6h-6z" />
     <path fill="var(--light)" d="M-2-2h4v4h-4z" />
   </g>
+  </g>
 </svg>
 
 <style>
@@ -72,8 +77,8 @@ const braces = Array.from({ length: 128 }, (_, i) => point(i % 2 ? 88 : 92, i / 
     --cable: #494779;
     --rim: #e24e64;
   }
-  .eye-wheel, use { animation: eye-turn 140s linear infinite; }
+  .eye-wheel, .eye-wheel use { animation: eye-turn 140s linear infinite; }
   /* The wheel moves each mount. Only the cabin turns back about its own origin. */
-  use { animation-direction: reverse; }
+  .eye-wheel use { animation-direction: reverse; }
   @keyframes eye-turn { to { transform: rotate(1turn); } }
 </style>
