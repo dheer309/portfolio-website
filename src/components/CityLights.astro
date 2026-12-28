@@ -1,14 +1,14 @@
 ---
 // Coordinates are in each night plate's native pixels. The glass paths leave
 // the wooden frames in front of the neighbour as they pass the window.
-const beaconDelays = [0, -1.1];
+const beaconDelays = [0, -1.1, -2, -2, -2];
 const plates = [
   {
     size: 'desktop', viewBox: '0 0 1991 790',
     glass: 'M1909 560h18v40h-18z M1930 560h14v40h-14z M1947 560h22v40h-22z M1909 605h60v52h-60z',
     room: 'translate(1909 560)',
-    // Shard and water tower. The crane carries its own moving beacons.
-    beacons: [[1300, 451], [672, 500]],
+    // Shard, water tower and crane.
+    beacons: [[1300, 451], [672, 500], [1553, 501], [1520, 536], [1627, 519]],
     // x, y, width, height, seconds into the cycle.
     windows: [
       [338, 651, 14, 24, 4], [460, 651, 14, 24, 16], [586, 656, 14, 24, 10],
@@ -20,7 +20,7 @@ const plates = [
     size: 'mobile', viewBox: '0 0 1717 916',
     glass: 'M1604 560h24v45h-24z M1631 560h19v45h-19z M1654 560h30v45h-30z M1604 613h46v32h-46z M1654 613h30v32h-30z M1604 651h46v24h-46z M1654 651h30v24h-30z',
     room: 'translate(1604 560) scale(1.33 1.2)',
-    beacons: [[1064, 321], [568, 370]],
+    beacons: [[1064, 321], [568, 370], [1313, 384], [1259, 417], [1405, 402]],
     windows: [
       [309, 615, 24, 47, 4], [422, 615, 26, 49, 16], [660, 635, 24, 42, 10],
       [788, 635, 24, 43, 1], [886, 635, 26, 43, 13], [1363, 625, 23, 42, 18],
@@ -40,7 +40,7 @@ const plates = [
     </defs>
     {beacons.map(([x, y], i) => (
       <circle class="beacon" cx={x} cy={y} r="14" fill={`url(#dimmer-${size})`}
-        style={`animation-delay: ${beaconDelays[i]}s`} />
+        style={`animation-delay: ${beaconDelays[i]}s; --dim-max: ${i < 2 ? .94 : .45}`} />
     ))}
     {windows.map(([x, y, width, height, offset]) => (
       <g class="window" style={`animation-delay: -${offset}s`}>
@@ -70,7 +70,7 @@ const plates = [
   .beacon { animation: signal 3.2s ease-in-out infinite; }
   @keyframes signal {
     0%, 15%, 100% { opacity: 0; }
-    42%, 79% { opacity: .94; }
+    42%, 79% { opacity: var(--dim-max); }
   }
   .window { animation: switch 20s steps(1) infinite; }
   @keyframes switch {

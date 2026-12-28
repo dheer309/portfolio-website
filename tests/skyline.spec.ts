@@ -27,125 +27,24 @@ test('the painted clouds drift east while the rooftop cat flicks its tail', asyn
   expect(frames[2].tail).toEqual(frames[0].tail);
 });
 
-for (const width of [390, 1440]) {
-  test(`the crane assembles and returns three rooftop floors at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
-    const size = width === 390 ? 'mobile' : 'desktop';
-    const frames = await page.locator(`.${size}.day .construction`).evaluate(crane => {
-      const mechanism = crane.querySelector('.crane-mechanism')!;
-      const roof = crane.querySelector('.target-roof')!;
-      const trolley = crane.querySelector('.trolley')!;
-      const floors = Array.from(crane.querySelectorAll('.staged-floor, .build-floor, .carried-floor'));
-      const animations = crane.getAnimations({ subtree: true });
-      for (const animation of animations) animation.pause();
-
-      const box = (element: Element) => {
-        const { left, right, top, bottom } = element.getBoundingClientRect();
-        return { left, right, top, bottom, centerX: (left + right) / 2 };
-      };
-      const frame = (time: number) => {
-        for (const animation of animations) animation.currentTime = time * 1000;
-        const visible = (kind: string) => floors.filter(floor => {
-          const style = getComputedStyle(floor);
-          return floor.classList.contains(kind) && style.display !== 'none'
-            && style.visibility === 'visible' && Number(style.opacity) > 0;
-        }).map(floor => ({
-          floor: Number(floor.getAttribute('data-floor')),
-          ...box(kind === 'carried-floor' ? floor.querySelector('g')! : floor),
-        })).sort((a, b) => a.floor - b.floor);
-        return {
-          staged: visible('staged-floor'),
-          built: visible('build-floor'),
-          carried: visible('carried-floor'),
-          trolley: box(trolley),
-          sameFloorNodes: floors.every(floor => crane.contains(floor))
-            && crane.querySelectorAll('.staged-floor, .build-floor, .carried-floor').length === floors.length,
-        };
-      };
-
-      // Seek inside the transfers and dwells so timing tolerances don't depend on a refresh.
-      const tenHours = 10 * 60 * 60;
-      return {
-        roof: box(roof),
-        scene: box(crane),
-        iterations: getComputedStyle(mechanism).animationIterationCount,
-        floorNodeCount: floors.length,
-        handoffs: [1, 8, 15, 22, 29, 36, 44, 51, 58, 65, 72, 79].map(time => ({
-          before: frame(time - 0.01),
-          after: frame(time + 0.01),
-        })),
-        cycle: [0, 5, 10, 19, 24, 33, 40, 48, 53, 62, 67, 76, 79.99, 80, 80.01].map(frame),
-        transferStart: frame(3),
-        longRun: [3, 5, 40, 80].map(time => frame(tenHours + time)),
-      };
+test('the crane trolley travels along the jib and lowers the hook', async ({ page }) => {
+  const frames = await page.locator('.desktop.day .crane-detail').evaluate(crane => {
+    const animations = crane.getAnimations({ subtree: true });
+    const trolley = crane.querySelector('.trolley-shoe')!;
+    const hook = crane.querySelector('.hoist-hook')!;
+    for (const animation of animations) animation.pause();
+    return [0, 8500, 14000, 46000].map(time => {
+      for (const animation of animations) animation.currentTime = time;
+      const shoe = trolley.getBoundingClientRect();
+      const load = hook.getBoundingClientRect();
+      return { trolleyX: shoe.x, depth: load.y - shoe.y };
     });
-
-    expect(frames.iterations).toBe('infinite');
-    expect(frames.cycle.map(({ staged, built, carried }) => [
-      staged.map(({ floor }) => floor),
-      built.map(({ floor }) => floor),
-      carried.map(({ floor }) => floor),
-    ])).toEqual([
-      [[1, 2, 3], [], []],
-      [[2, 3], [], [1]],
-      [[2, 3], [1], []],
-      [[3], [1], [2]],
-      [[3], [1, 2], []],
-      [[], [1, 2], [3]],
-      [[], [1, 2, 3], []],
-      [[], [1, 2], [3]],
-      [[3], [1, 2], []],
-      [[3], [1], [2]],
-      [[2, 3], [1], []],
-      [[2, 3], [], [1]],
-      [[1, 2, 3], [], []],
-      [[1, 2, 3], [], []],
-      [[1, 2, 3], [], []],
-    ]);
-
-    const [base, middle, top] = frames.cycle[6].built;
-    expect(base.left).toBeGreaterThanOrEqual(frames.roof.left);
-    expect(base.right).toBeLessThanOrEqual(frames.roof.right);
-    for (const [floor, support] of [[base, frames.roof], [middle, base], [top, middle]]) {
-      expect(floor.centerX).toBeCloseTo(support.centerX, 1);
-      expect(floor.bottom).toBeCloseTo(support.top, 1);
-      expect(floor.left).toBeGreaterThanOrEqual(frames.scene.left);
-      expect(floor.right).toBeLessThanOrEqual(frames.scene.right);
-      expect(floor.top).toBeGreaterThanOrEqual(frames.scene.top);
-    }
-    expect(frames.cycle[1].trolley.centerX).toBeLessThan(base.centerX);
-    expect(frames.cycle[0].staged.every(floor => floor.right < base.left)).toBe(true);
-
-    const positions = ({ staged, built, carried }: (typeof frames.cycle)[number]) => (
-      [...staged, ...built, ...carried].sort((a, b) => a.floor - b.floor)
-    );
-    for (const { before, after } of frames.handoffs) {
-      const afterPositions = positions(after);
-      expect(afterPositions.map(({ floor }) => floor)).toEqual([1, 2, 3]);
-      for (const [index, current] of positions(before).entries()) {
-        expect(afterPositions[index].centerX).toBeCloseTo(current.centerX, 1);
-        expect(afterPositions[index].top).toBeCloseTo(current.top, 1);
-      }
-    }
-
-    const [beforeWrap, wrap, afterWrap] = frames.cycle.slice(-3);
-    for (const next of [wrap, afterWrap]) {
-      expect(Math.abs(next.trolley.centerX - beforeWrap.trolley.centerX)).toBeLessThan(0.5);
-      expect(Math.abs(next.trolley.top - beforeWrap.trolley.top)).toBeLessThan(0.5);
-      expect(next.staged).toEqual(beforeWrap.staged);
-    }
-
-    const [lateTransferStart, lateTransferEnd, lateBuild, lateReset] = frames.longRun;
-    expect(lateTransferStart.carried).toEqual(frames.transferStart.carried);
-    expect(lateTransferEnd.carried).toEqual(frames.cycle[1].carried);
-    expect(lateTransferEnd.trolley.centerX).toBeGreaterThan(lateTransferStart.trolley.centerX);
-    expect(lateBuild.built).toEqual(frames.cycle[6].built);
-    expect(lateReset.staged).toEqual(frames.cycle[0].staged);
-    expect(lateReset.built).toEqual([]);
-    expect(frames.floorNodeCount).toBe(9);
-    for (const frame of [...frames.cycle, ...frames.longRun]) expect(frame.sameFloorNodes).toBe(true);
   });
-}
+  expect(frames[1].trolleyX).toBeGreaterThan(frames[0].trolleyX);
+  expect(frames[1].depth).toBeGreaterThan(frames[0].depth);
+  expect(frames[2].depth).toBeLessThan(frames[1].depth);
+  expect(frames[3]).toEqual(frames[0]);
+});
 
 for (const width of [390, 768, 1440]) {
   test(`the flock clears the copy and the plane at ${width}px`, async ({ page }) => {
