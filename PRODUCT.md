@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Astro with TypeScript, plain CSS and Markdown. This initial choice supports static project pages and a possible future blog.
+Astro with TypeScript, plain CSS and Markdown. The homepage, project index, project details and CV holding page are built as static pages.
 
 ## Users
 
@@ -20,12 +20,12 @@ Introduce Dheer quickly and make his projects easy to browse, including on a pho
 
 ## Capabilities and Constraints
 
-Show London time and live weather. The portfolio must work when the weather service fails. Keep motion subtle and respect reduced motion. The first version uses placeholder content. Blog scope and final project selection remain open.
+The homepage introduces Dheer and links straight to his selected work, GitHub, email and CV. The project index lists the full collection. The interactive skyline shows London time and weather and lets visitors preview another time or pause motion. Keep the site usable on a phone, with reduced motion and when weather is unavailable. Core links and project content work without JavaScript.
 
 ## Brand Commitments
 
-Preserve the approved London pixel-art direction in DESIGN-HANDOFF.md and design-reference/. The daytime desktop image is primary.
+Preserve the London pixel-art skyline and railway, quiet typography and simple project rows. The [current visual references](design-reference/README.md) and [handoff](DESIGN-HANDOFF.md) describe the day, dusk, night and mobile experience.
 
-## Evidence on Hand
+## Content status
 
-Dheer’s GitHub is https://github.com/dheer309. The mockups contain fictional examples. Keep the repository private during development.
+Dheer’s [GitHub profile](https://github.com/dheer309) is linked. The project entries and email are placeholders, and the CV has a holding page. Keep the repository private during development. Follow the [publishing checklist](DEVELOPMENT.md#publishing-the-portfolio-content) before removing the sample labels or enabling indexing.

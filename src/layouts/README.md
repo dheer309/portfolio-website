@@ -1,3 +1,3 @@
 # Layouts
 
-`Page.astro` wraps each route with the document head, fonts, shared stylesheet, metadata and initial London scene. The placeholder switch controls the `noindex` meta tag.
+[Page.astro](Page.astro) wraps every route with the HTML document, fonts, shared styles, title, description and favicon. The `placeholders` switch in [site.ts](../site.ts) controls `noindex`. See [Browser scripts](../scripts/README.md) for how the initial palette and live skyline state are set.

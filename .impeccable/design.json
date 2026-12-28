@@ -187,16 +187,31 @@
     "motion": [
       {
         "name": "crossing",
-        "value": "31s linear infinite",
-        "purpose": "Train with eased departure and arrival"
+        "value": "18s linear infinite",
+        "purpose": "Train crossing the viaduct"
       },
       {
-        "name": "rain",
+        "name": "eye-turn",
+        "value": "140s linear infinite",
+        "purpose": "Wheel rotation with upright cabins"
+      },
+      {
+        "name": "crane-work",
+        "value": "42s -2s ease-in-out infinite",
+        "purpose": "Crane slew and hoist cycle"
+      },
+      {
+        "name": "signal",
+        "value": "3.2s ease-in-out infinite",
+        "purpose": "Shard beacon tip and halo"
+      },
+      {
+        "name": "fall (rain)",
         "value": "1.25s linear infinite",
         "purpose": "Rainfall"
       },
       {
-        "name": "snow",
+        "name": "fall (snow)",
         "value": "7s linear infinite",
         "purpose": "Snowfall"
       }
@@ -260,26 +275,30 @@
   ],
   "narrative": {
     "northStar": "A window onto London",
-    "overview": "The introduction sits in open sky. The railway carries the eye across the page and its arches lead into the dark project list.\n\nThe train pauses long enough to see its carriages. Small pixel illustrations carry that same detail into the clock and project rows.",
+    "overview": "The introduction sits in open sky. The railway carries the eye across the page and its arches lead into the dark project list.\n\nThe train crosses the viaduct. Big Ben keeps London time, the Eye turns, and the crane lowers its hook into the city. Pixel icons carry the same art direction into the clock and project rows.",
     "keyCharacteristics": [
       "Full-width London skyline",
+      "Cream daylight, a warm dusk and a deep navy night with lit windows",
       "Serif headings and plain sans-serif links",
       "Flat project rows with pixel icons"
     ],
     "rules": [
       {
         "name": "Railway arches",
-        "body": "Let the arches meet the project background directly. Only the weather popover casts a shadow (`0 8px 20px #04092124`).",
+        "body": "Let the arches meet the project background directly. The weather popover casts the UI shadow (`0 8px 20px #04092124`).",
+        "section": "elevation"
+      },
+      {
+        "name": "Scene depth",
+        "body": "Keep nearer roofs in front of the landmarks and the sun and moon behind clouds and leaves. Align the mobile drag hint to the active disc.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do keep a 3px focus outline with a .25rem offset.",
-      "Do stop the train and precipitation animations for reduced motion."
+      "Keep a 3px keyboard focus outline with a .25rem offset.",
+      "Preserve a complete static scene under reduced motion.",
+      "Keep copy and links above the artwork and project rows flat with rules between them."
     ],
-    "donts": [
-      "Don't bake text or links into the skyline.",
-      "Don't add individual card backgrounds or shadows to project rows."
-    ]
+    "donts": []
   }
 }

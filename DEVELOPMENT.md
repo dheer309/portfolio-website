@@ -1,45 +1,45 @@
-# Dheer Maheshwari’s portfolio
+# Development
 
-A static Astro site with TypeScript, CSS and Markdown. The London skyline switches between day and night. Open the clock to check the weather, preview either scene or pause motion.
+The portfolio builds static HTML from Astro, TypeScript, CSS and Markdown. The homepage loads browser JavaScript for the London scene and weather. Project pages and navigation work from the generated HTML. See the [scene handoff](DESIGN-HANDOFF.md) for the interactive layers.
 
-## Local development
+## Run locally
 
-Use Node 24 and npm. Run `npm ci` then `npm run dev`. Astro prints the local address.
+Use Node 24, as pinned by [.nvmrc](.nvmrc).
 
-| Command | Purpose |
-| --- | --- |
-| `npm run check` | Check Astro components and TypeScript |
-| `npm run build` | Generate static pages and optimise the artwork in `dist/` |
-| `npm run preview` | Serve the latest build |
-| `npx playwright install chromium` | Install the test browser once |
-| `npm test` | Run Playwright against the existing build on port 4719 |
-
-GitHub Actions runs the checks on pushes and pull requests. The site is deployed to Vercel; this deployment is not connected to Git.
-
-## Content
-
-- Edit `src/site.ts` to replace the introduction, email and CV link. The GitHub link is real. The email uses a reserved example domain and the CV opens a holding page.
-- Add a Markdown file under `src/content/projects/`. Its filename sets the URL. Each entry appears in the project index. Set `featured` to a positive number to include it on the homepage, in ascending order.
-- Replace all sample projects before changing `placeholders` to false in `src/site.ts`. This removes the sample labels and allows search indexing.
-- A blog can use a second collection in `src/content.config.ts` with a publication date and its own page template.
-
-```md
----
-title: Sidecar
-description: A reading list that lives on your device.
-icon: folder
-featured: 1
----
-
-Write the project description here.
+```sh
+npm ci
+npm run dev
 ```
 
-Icon choices are `folder`, `note` and `plant`. The default is `folder`.
+Open the local address that Astro prints. To serve the production build, run `npm run build` followed by `npm run preview`. Preview reads `dist/`, so rebuild after a source change.
 
-## London scene
+## Content and routes
 
-The approved mockups live in `design-reference/`. The site uses separately generated artwork and a transparent train from `assets/plates/`. The adjacent text files record the built-in Imagegen prompts. Astro converts the images to WebP at build time. The CSS in `src/components/London.astro` aligns the train with each scene.
+| Change | Edit here |
+| --- | --- |
+| Name, introduction, GitHub, email and CV link | [site.ts](src/site.ts) supplies the shared profile details. |
+| Homepage `/` | [index.astro](src/pages/index.astro) arranges the clock, intro, scene and selected projects. [Projects.astro](src/components/Projects.astro) renders the featured rows. |
+| Project entries and featured order | Add or edit [project Markdown](src/content/projects/README.md). The entry’s path determines its URL. Give it a positive integer `featured` rank to include it on the homepage. |
+| Project index `/projects/` | [Projects index](src/pages/projects/index.astro) provides the page. [Projects.astro](src/components/Projects.astro) renders the list on both routes. |
+| Project detail `/projects/<id>/` | [Detail template](src/pages/projects/%5Bid%5D.astro) renders the Markdown, title and icon. [Collection schema](src/content.config.ts) defines the entry format. |
+| CV `/cv/` | [CV page](src/pages/cv.astro) provides the holding copy. Update the `cv` value in [site.ts](src/site.ts) if the CV will live elsewhere. |
+| Browser title, description, fonts, favicon and robots metadata | [Page.astro](src/layouts/Page.astro) wraps every route. Individual pages can supply their own metadata. |
 
-The browser requests central London conditions from [Open-Meteo](https://open-meteo.com/en/docs) every 15 minutes. No API key or visitor location is needed. Daylight controls the automatic scene. Precipitation can trigger rain or snow. When weather is unavailable the clock uses Europe/London time and daylight defaults to 07:00–19:00. The portfolio and all project pages work without JavaScript.
+## Publishing the portfolio content
 
-The package overrides keep the CSS selector dependencies of Astro’s SVG optimiser on patched versions. Review them when updating Astro or SVGO.
+1. Replace the sample project entries and the example email. Publish the CV or point its link to the final location.
+2. Check the Featured list, All projects links and CV navigation at desktop and mobile widths.
+3. When the content is ready, set `site.placeholders` to `false` in [site.ts](src/site.ts). This removes the sample project labels and the site-wide `noindex` tag.
+
+## Verify and deploy
+
+Run the checks below after code changes. Playwright runs the built site on port 4719. See [Tests](tests/README.md) for WebKit and visual checks.
+
+```sh
+npm run check
+npm run build
+npx playwright install chromium
+npm test
+```
+
+[GitHub Actions](.github/workflows/check.yml) runs the same checks on pushes and pull requests. A push to `main` triggers the Vercel production build for [dheerm.vercel.app](https://dheerm.vercel.app/). Check the Vercel status on the commit to confirm the deploy finished.

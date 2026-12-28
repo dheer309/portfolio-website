@@ -1,3 +1,6 @@
 # Source
 
-`pages/` defines routes, `layouts/` contains the shared document shell, and `components/` contains reusable UI. `site.ts` holds profile details and the placeholder switch. Project content and its schema live in `content/` and `content.config.ts`; browser behavior and shared CSS live in `scripts/` and `styles/`.
+- [Routes and profile](../DEVELOPMENT.md#content-and-routes) maps the page templates and `site.ts`.
+- [Content](content/README.md) explains project entries and the collection schema.
+- [Components](components/README.md) links the scene layer map and shared project UI.
+- [Layouts](layouts/README.md), [browser scripts](scripts/README.md) and [styles](styles/README.md) cover the HTML shell, live scene state and responsive CSS.

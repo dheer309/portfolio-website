@@ -1,3 +1,3 @@
 # Content
 
-Project entries live in `projects/`; their collection loader and frontmatter schema are defined in `../content.config.ts`. See the project folder for the entry format.
+[Project Markdown](projects/README.md) supplies the featured list, index and detail pages. [content.config.ts](../content.config.ts) defines the collection. The generated routes and publishing checklist are in [Development](../../DEVELOPMENT.md#content-and-routes).

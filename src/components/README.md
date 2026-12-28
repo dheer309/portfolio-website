@@ -1,11 +1,7 @@
 # Components
 
-`London.astro` assembles the homepage illustration. It owns the train, precipitation and scene-wide motion controls. Keep animated layers inside `.scene` so the pause and reduced-motion rules cover them. Use distinct CSS keyframe names across components.
+The [scene layer map](../../DESIGN-HANDOFF.md#scene-layer-map) maps each feature to its source. The [compositing notes](../../DESIGN-HANDOFF.md#compositing) cover coordinates, depth and WebKit rendering.
 
-- `Skyline.astro` uses crops of the original artwork to move the clouds and clear space for birds and the cat. Crop coordinates use native image pixels.
-- `BigBen.astro` follows the London clock even during sky previews. `LondonEye.astro` turns the wheel and counter-rotates the cabins. `Skyline.astro` clears the old water tower, clips both landmarks behind the nearer roofs and places the Eye to the left of the TV aerial on phones.
-- `SkyActivity.astro` draws the flock, plane and stars. `RooftopBreeze.astro` handles the chimney smoke and leaves.
-- `RooftopCat.astro` times the cat's reactions to the train's 18-second crossing. `CityLights.astro` aligns the windows, neighbour and tower lights with the two night illustrations.
-- `Clock.astro` supplies the weather and scene controls. `SunControl.astro` provides the draggable sun and moon.
+Keep decorative motion inside the `.scene` element assembled by [London.astro](London.astro) so its pause and reduced-motion rules apply. Use distinct keyframe names. [SunControl.astro](SunControl.astro) renders decorative discs inside that scene and the focusable slider and hint outside it. Both instances share their orbit and dimensions.
 
-`Projects.astro` reads the project collection. `ProjectIcon.astro` and `Arrow.astro` provide icons. Shared page styles are in `../styles/site.css`.
+[Projects.astro](Projects.astro) renders the shared list for the homepage and project index. [ProjectIcon.astro](ProjectIcon.astro) supplies the detail heading and list icons. [Arrow.astro](Arrow.astro) supplies the arrow for contact, section and project links. Shared page styles are in [site.css](../styles/site.css).

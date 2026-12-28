@@ -1,3 +1,3 @@
 # Source assets
 
-`plates/` holds the London scene artwork imported by Astro components and processed during the build. Static files that should be copied unchanged belong in `../public/`.
+[Source plates](plates/README.md) lists the London paintings and train sprite that Astro optimises during the build. Derived cutouts and masks used at fixed URLs live in [public](../public/README.md). Captures of the assembled site live in [design-reference](../design-reference/README.md).

@@ -1,10 +1,20 @@
 # Repository guide
 
-This is Dheer Maheshwari's static Astro portfolio. Preserve the approved layout and interactions; see `DESIGN.md`, `DESIGN-HANDOFF.md`, `PRODUCT.md` and `design-reference/` before changing the design.
+Dheer Maheshwari’s portfolio is a static Astro site. The homepage pairs an animated London railway scene with a short introduction and featured projects. The other routes are the project index, project detail pages and a CV holding page.
 
-- `src/pages/` defines routes; `src/layouts/`, `src/components/`, `src/styles/` and `src/scripts/` provide their shared implementation.
-- `src/site.ts` holds profile links and the placeholder switch. `src/content/projects/` holds project entries, with schema and loader in `src/content.config.ts`. README files are excluded from that collection.
-- `assets/plates/` contains source artwork processed by Astro; `public/` contains files served unchanged. `tests/` contains Playwright coverage. Folder READMEs provide details.
-- Use Node 24 (`.nvmrc`). Install with `npm ci`; run `npm run check`, `npm run build`, and `npm test` after code changes. Playwright tests use the built site; install Chromium with `npx playwright install chromium` if necessary.
-- Routes are file-based: do not add Markdown documentation to `src/pages/`, where Astro would interpret it as a page. `src/pages/index.astro` is the homepage, `cv.astro` is the CV holding page, and `projects/` contains the list and dynamic detail template.
-- Do not commit generated `dist/`, `.astro/`, test results, or dependencies. Keep sample labels and `noindex` until the placeholder content is replaced.
+## Find the change
+
+| Task | Start here |
+| --- | --- |
+| Profile copy, email, GitHub, CV, project entries or routes | [Content and routes](DEVELOPMENT.md#content-and-routes) links each edit to its source. |
+| Clock, weather, time preview or motion settings | [Controls and motion](DESIGN-HANDOFF.md#controls-and-motion) describes visitor behaviour. [Browser scripts](src/scripts/README.md) explains scene state and fallback. |
+| Train, landmarks, crane, sky, weather effects, lights or artwork | [Scene layer map](DESIGN-HANDOFF.md#scene-layer-map) points to the owner of each layer. [Compositing](DESIGN-HANDOFF.md#compositing) covers masks, depth and WebKit. |
+| Typography, colours, page layout or project rows | [Design system](DESIGN.md) defines the visual rules. [Design references](design-reference/README.md) shows the current build. |
+| Setup, build, checks or deployment | [Development](DEVELOPMENT.md) covers the workflow. [Tests](tests/README.md) maps coverage and visual checks. |
+
+## Working rules
+
+- Keep the homepage introduction in open sky, the nearer roofs in front of the landmarks, and the viaduct aligned with the project section. Preserve the live clock, time preview, pause and reduced-motion behaviour.
+- Use Node 24 and `npm ci`. After code changes, run `npm run check`, `npm run build` and `npm test`. For artwork and motion changes, check desktop and mobile in day and night, inspect overlap and blur in WebKit, and refresh affected [design references](design-reference/README.md#refreshing-the-references).
+- Keep `src/pages/` for Astro routes. Put repository documentation outside it. Keep build output, test output and dependencies out of commits.
+- Keep the sample project labels and `noindex` until the portfolio content is ready. See the [publishing checklist](DEVELOPMENT.md#publishing-the-portfolio-content).
