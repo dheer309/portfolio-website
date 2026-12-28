@@ -24,6 +24,7 @@ test('projects are static and reachable without JavaScript', async ({ browser, b
 });
 
 test('live weather, skyline override and pausing motion', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-28T12:00:00Z'));
   await mockWeather(page, 61, 0);
   await page.goto('/');
   const root = page.locator('html');
