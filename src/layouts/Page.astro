@@ -1,0 +1,25 @@
+---
+import '@fontsource-variable/crimson-pro';
+import '@fontsource-variable/figtree';
+import '../styles/site.css';
+import { site } from '../site';
+
+interface Props { title?: string; description?: string }
+const { title, description = site.intro } = Astro.props;
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    {site.placeholders && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/sun.svg" type="image/svg+xml" />
+    <title>{title ? `${title} | ${site.name}` : site.name}</title>
+    <script is:inline>
+      const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit' }).format(new Date()));
+      document.documentElement.dataset.scene = hour >= 7 && hour < 19 ? 'day' : 'night';
+    </script>
+  </head>
+  <body><slot /></body>
+</html>

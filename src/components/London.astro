@@ -1,0 +1,96 @@
+---
+import { getImage } from 'astro:assets';
+import day from '../../assets/plates/london.png';
+import night from '../../assets/plates/night.png';
+import mobile from '../../assets/plates/mobile.png';
+import mobileNight from '../../assets/plates/mobile-night.png';
+import train from '../../assets/plates/train.png';
+
+const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
+  [day, night, mobile, mobileNight, train].map((src) =>
+    getImage({ src, format: 'webp', quality: 92, width: Math.min(src.width, src === train ? 1400 : 2000) })
+  )
+);
+---
+<div class="scene" aria-hidden="true" style={`--day: url("${dayArt.src}"); --night: url("${nightArt.src}"); --small-day: url("${smallDay.src}"); --small-night: url("${smallNight.src}")`}>
+  <div class="track">
+    <img class="train" src={carriages.src} width={train.width} height={train.height} alt="" />
+  </div>
+  <div class="precipitation">
+    {Array.from({ length: 68 }, (_, i) => (
+      <i style={`left:${(i * 37) % 101}%; animation-delay:-${(i * 23) % 97 / 10}s; --y:${(i * 47) % 100}%`}></i>
+    ))}
+  </div>
+</div>
+<style>
+  .scene {
+    position: absolute;
+    inset: auto 0 0;
+    aspect-ratio: 1991 / 790;
+    background: var(--day) center bottom / 100% 100% no-repeat;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  :global([data-scene="night"]) .scene { background-image: var(--night); }
+  .track {
+    position: absolute;
+    bottom: 10.45%;
+    left: 9.15%;
+    right: 6.55%;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  :global([data-scene="night"]) .track { bottom: 9.95%; }
+  .train {
+    display: block;
+    width: 45.7%;
+    height: auto;
+    transform: translateX(var(--stop));
+    --stop: 97%;
+    animation: crossing 31s linear infinite;
+  }
+  :global([data-scene="night"]) .train { --stop: 4%; filter: brightness(.9) saturate(1.15); }
+  @keyframes crossing {
+    0%, 28% { transform: translateX(var(--stop)); }
+    28% { animation-timing-function: ease-in; }
+    47% { transform: translateX(100cqw); animation-timing-function: step-end; }
+    47.2%, 67% { transform: translateX(-100%); }
+    67% { animation-timing-function: ease-out; }
+    91%, 100% { transform: translateX(var(--stop)); }
+  }
+  .precipitation { container-type: size; display: none; position: absolute; inset: 0; }
+  :global([data-weather]) .precipitation { display: block; }
+  .precipitation i {
+    position: absolute;
+    top: var(--y);
+    width: 2px;
+    height: 10px;
+    background: #81a0c7;
+    opacity: .45;
+    transform: skewX(-12deg);
+  }
+  :global([data-weather="snow"]) i { width: 4px; height: 4px; background: white; opacity: .9; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-paused])) .precipitation i {
+      top: -12px;
+      animation-name: fall;
+      animation-duration: 1.25s;
+      animation-iteration-count: infinite;
+      animation-timing-function: linear;
+    }
+    :global(html[data-weather="snow"]:not([data-paused])) .precipitation i { animation-duration: 7s; }
+  }
+  @keyframes fall { to { transform: translate(-6cqw, calc(100cqh + 12px)) skewX(-12deg); } }
+  :global([data-paused]) .train, :global(html:has(#clock:disabled)) .train { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .train { animation: none; } }
+  @media (max-width: 760px) {
+    .scene {
+      position: relative;
+      aspect-ratio: 1717 / 916;
+      background-image: var(--small-day);
+    }
+    :global([data-scene="night"]) .scene { background-image: var(--small-night); }
+    .track, :global([data-scene="night"]) .track { left: 15.3%; right: 10.7%; bottom: 20.8%; }
+    .train, :global([data-scene="night"]) .train { width: 80%; --stop: 12%; }
+  }
+</style>

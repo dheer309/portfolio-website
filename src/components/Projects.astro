@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import Arrow from './Arrow.astro';
+import ProjectIcon from './ProjectIcon.astro';
+
+const { selected = false } = Astro.props;
+const projects = (await getCollection('projects'))
+  .filter(({ data }) => !selected || data.featured)
+  .sort((a, b) => (a.data.featured ?? Infinity) - (b.data.featured ?? Infinity)
+    || a.data.title.localeCompare(b.data.title));
+---
+<ul class="projects">
+  {projects.map(({ id, data }) => (
+    <li>
+      <a href={`/projects/${id}/`}>
+        <ProjectIcon icon={data.icon} />
+        <strong>{data.title}</strong>
+        <span>{data.description}</span>
+        <Arrow />
+      </a>
+    </li>
+  ))}
+</ul>

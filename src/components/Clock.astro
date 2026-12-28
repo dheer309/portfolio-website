@@ -1,0 +1,66 @@
+<div class="clock">
+  <button id="clock" disabled popovertarget="conditions">
+    <img class="sun" src="/sun.svg" width="56" height="32" alt="" />
+    <svg class="moon" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges">
+      <path d="M5 1h2v1H5v2H4v4h1v2h2v1h2v1h4v-1h2v2h-2v1H6v-1H4v-1H3v-2H2V4h1V3h2z" />
+    </svg>
+    London <time></time>
+  </button>
+  <div id="conditions" popover>
+    <p id="weather" role="status">Checking London weather…</p>
+    <fieldset>
+      <legend>Skyline</legend>
+      {['Auto', 'Day', 'Night'].map((label) => (
+        <label><input type="radio" name="scene" value={label.toLowerCase()} checked={label === 'Auto'} />{label}</label>
+      ))}
+    </fieldset>
+    <label class="motion"><input type="checkbox" id="pause" /> Pause motion</label>
+    <a href="https://open-meteo.com/">Weather by Open-Meteo</a>
+  </div>
+</div>
+<script>
+  import '../scripts/london';
+</script>
+<style>
+  #clock {
+    display: flex;
+    align-items: center;
+    gap: .8em;
+    background: none;
+    color: inherit;
+    border: none;
+    padding: 0;
+    font: inherit;
+    min-height: 44px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  #clock:disabled { cursor: default; }
+  #clock:hover time { text-decoration: underline; }
+  .sun, .moon { width: 2.65em; height: 1.55em; }
+  .moon, :global([data-scene="night"]) .sun, time:empty { display: none; }
+  :global([data-scene="night"]) .moon { display: block; }
+  #conditions {
+    position: absolute;
+    inset: calc(var(--nav-top) + 48px) auto auto var(--gutter);
+    margin: 0;
+    width: min(19rem, 90vw);
+    padding: 1.15rem 1.25rem;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    box-shadow: 0 8px 20px #04092124;
+    line-height: 1.5;
+    font-size: 1rem;
+    accent-color: #a64610;
+  }
+  #conditions a { font-size: .85em; text-decoration: underline; }
+  #weather { margin: 0 0 .8rem; font-weight: 650; }
+  fieldset { padding: 0; margin: 0; border: none; }
+  legend { padding: 0; font-weight: 600; }
+  label { display: inline-flex; align-items: center; padding-block: .35rem; margin-right: .7em; gap: .35em; cursor: pointer; }
+  input { margin: 0; }
+  .motion { display: flex; margin-bottom: .6rem; }
+  @media (prefers-reduced-motion: reduce) { .motion { display: none; } }
+</style>

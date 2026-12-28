@@ -1,0 +1,13 @@
+---
+import Page from '../layouts/Page.astro';
+import { site } from '../site';
+---
+<Page title="CV">
+  <main class="wrap inner">
+    <a class="back" href="/">{site.name}</a>
+    <article>
+      <h1>CV</h1>
+      <p>My CV will be available here soon. In the meantime, you can <a href={site.github}>browse my GitHub</a>.</p>
+    </article>
+  </main>
+</Page>

@@ -1,0 +1,25 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Page from '../../layouts/Page.astro';
+import ProjectIcon from '../../components/ProjectIcon.astro';
+import { site } from '../../site';
+
+export async function getStaticPaths() {
+  return (await getCollection('projects')).map(project => ({
+    params: { id: project.id }, props: { project },
+  }));
+}
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+<Page title={project.data.title} description={project.data.description}>
+  <main class="wrap inner">
+    <nav><a class="back" href="/">{site.name}</a><a class="back" href="/projects/">All projects</a></nav>
+    <article>
+      <h1><ProjectIcon icon={project.data.icon} />{project.data.title}</h1>
+      {site.placeholders && <small>Sample project</small>}
+      <Content />
+    </article>
+  </main>
+</Page>

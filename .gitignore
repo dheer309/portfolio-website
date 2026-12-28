@@ -1,0 +1,19 @@
+.DS_Store
+node_modules/
+.astro/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+playwright-report/
+test-results/
+
+# Local research and design work files
+/reports/
+/research_notes/
+.impeccable/config.local.json
+.impeccable/build/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/tmp/
