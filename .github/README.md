@@ -1,3 +1,5 @@
-# GitHub configuration
+# Dheer Maheshwari's portfolio
 
-`workflows/check.yml` runs installation, Astro checks, the static build and Playwright tests for pushes and pull requests. Node is selected from the root `.nvmrc`.
+My portfolio, built with Astro. It has a London skyline that changes with the time and weather, alongside pages for my projects and CV.
+
+Visit [dheerm.vercel.app](https://dheerm.vercel.app/).
