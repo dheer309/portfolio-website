@@ -68,13 +68,13 @@ components:
 
 ## Overview
 
-**Creative North Star: "A window onto London"**
+### A window onto London
 
 The introduction sits in open sky. The railway carries the eye across the page and its arches lead into the dark project list.
 
 The train pauses long enough to see its carriages. Small pixel illustrations carry that same detail into the clock and project rows.
 
-**Key Characteristics:**
+### Key characteristics
 - Full-width London skyline
 - Serif headings and plain sans-serif links
 - Flat project rows with pixel icons
@@ -103,7 +103,7 @@ Align the clock, name and work section to the left gutter. Leave 13.4vw on the r
 
 ## Elevation & Depth
 
-**The Railway Rule.** Let the arches meet the project background directly. Only the weather popover casts a shadow (`0 8px 20px #04092124`).
+**Railway arches.** Let the arches meet the project background directly. Only the weather popover casts a shadow (`0 8px 20px #04092124`).
 
 ## Shapes
 
@@ -119,10 +119,10 @@ Draw project icons on a crisp 24 × 24 grid. Separate adjacent rows with a singl
 
 ## Do's and Don'ts
 
-### Do:
+### Do
 - **Do** keep a 3px focus outline with a .25rem offset.
 - **Do** stop the train and precipitation animations for reduced motion.
 
-### Don't:
+### Avoid
 - **Don't** bake text or links into the skyline.
 - **Don't** add individual card backgrounds or shadows to project rows.

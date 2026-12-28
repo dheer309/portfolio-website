@@ -268,7 +268,7 @@
     ],
     "rules": [
       {
-        "name": "The Railway Rule",
+        "name": "Railway arches",
         "body": "Let the arches meet the project background directly. Only the weather popover casts a shadow (`0 8px 20px #04092124`).",
         "section": "elevation"
       }
