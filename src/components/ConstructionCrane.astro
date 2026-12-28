@@ -129,6 +129,11 @@ const visibleHoist = polygon([[0, 0], [width, 0], ...foreground.toReversed()]);
     fill: var(--hook);
     transform: translateY(calc((1 + var(--crane-rope-length)) * 1px));
   }
+  @media (max-width: 760px) {
+    .crane-detail { filter: none; }
+    .hoist-wire { stroke-width: 2.4; }
+    .hoist-hook { stroke: var(--hook); stroke-width: 1; stroke-linejoin: miter; }
+  }
   /* Project the slewing arm across the skyline. The hook stays vertical
      and uses the same projection to stay attached to its moving trolley. */
   @keyframes crane-work {
