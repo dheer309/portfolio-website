@@ -97,7 +97,6 @@ const visibleHoist = polygon([[0, 0], [width, 0], ...foreground.toReversed()]);
   .crane-detail {
     width: 100%;
     height: 100%;
-    filter: blur(.035cqw);
   }
   .night {
     --metal: #644c58;
@@ -130,7 +129,6 @@ const visibleHoist = polygon([[0, 0], [width, 0], ...foreground.toReversed()]);
     transform: translateY(calc((1 + var(--crane-rope-length)) * 1px));
   }
   @media (max-width: 760px) {
-    .crane-detail { filter: none; }
     .hoist-wire { stroke-width: 2.4; }
     .hoist-hook { stroke: var(--hook); stroke-width: 1; stroke-linejoin: miter; }
   }
