@@ -27,23 +27,30 @@ test('the painted clouds drift east while the rooftop cat flicks its tail', asyn
   expect(frames[2].tail).toEqual(frames[0].tail);
 });
 
-test('the crane trolley travels along the jib and lowers the hook', async ({ page }) => {
-  const frames = await page.locator('.desktop.day .crane-detail').evaluate(crane => {
+test('the painted crane turns, lowers its hook and returns smoothly', async ({ page }) => {
+  const frames = await page.locator('.desktop.day .crane-work').evaluate(crane => {
     const animations = crane.getAnimations({ subtree: true });
+    const arm = crane.querySelector('.crane-arm')!;
     const trolley = crane.querySelector('.trolley-shoe')!;
     const hook = crane.querySelector('.hoist-hook')!;
     for (const animation of animations) animation.pause();
-    return [0, 8500, 14000, 46000].map(time => {
+    return [0, 7200, 12000, 26000, 42000].map(time => {
       for (const animation of animations) animation.currentTime = time;
       const shoe = trolley.getBoundingClientRect();
       const load = hook.getBoundingClientRect();
-      return { trolleyX: shoe.x, depth: load.y - shoe.y };
+      return {
+        angle: new DOMMatrix(getComputedStyle(arm).transform).a,
+        trolleyX: shoe.x,
+        depth: load.y - shoe.y,
+      };
     });
   });
-  expect(frames[1].trolleyX).toBeGreaterThan(frames[0].trolleyX);
-  expect(frames[1].depth).toBeGreaterThan(frames[0].depth);
-  expect(frames[2].depth).toBeLessThan(frames[1].depth);
-  expect(frames[3]).toEqual(frames[0]);
+  expect(frames[0].angle).toBeGreaterThan(.5);
+  expect(frames[1].angle).toBeLessThan(-.5);
+  expect(frames[1].trolleyX).toBeLessThan(frames[0].trolleyX);
+  expect(frames[2].depth).toBeGreaterThan(frames[1].depth + 10);
+  expect(frames[3].angle).toBeGreaterThan(.5);
+  expect(frames[4]).toEqual(frames[0]);
 });
 
 for (const width of [390, 768, 1440]) {
