@@ -10,6 +10,7 @@ let mode = 'auto';
 let daylight: boolean | undefined;
 let skyMinutes = 720;
 const path = document.querySelector<HTMLElement>('.sun-path');
+const visualPath = document.querySelector<HTMLElement>('.celestial-visual-path');
 const bodies = [...document.querySelectorAll<HTMLElement>('.celestial')];
 let drag: { id: number; x: number; y: number; startX: number; startY: number; xSign: number; ySign: number; xWeight: number; yWeight: number; moved: boolean } | undefined;
 
@@ -178,6 +179,7 @@ pause.addEventListener('change', () => root.toggleAttribute('data-paused', pause
 clock.disabled = false;
 updateClock();
 if (path) path.dataset.ready = '';
+if (visualPath) visualPath.dataset.ready = '';
 setInterval(updateClock, 10_000);
 updateWeather();
 setInterval(updateWeather, 15 * 60_000);

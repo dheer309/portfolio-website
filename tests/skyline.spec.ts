@@ -123,10 +123,37 @@ for (const width of [320, 390, 430, 760]) {
     const slider = page.getByRole('slider');
     await slider.press('Home');
     for (let step = 0; step < 48; step++) {
-      const disc = (await slider.locator('.celestial-disc').boundingBox())!;
+      const body = await slider.getAttribute('data-body');
+      const disc = (await page.locator(`.celestial-art[data-body="${body}"] .celestial-disc`).boundingBox())!;
+      const target = (await slider.boundingBox())!;
       expect(disc.y).toBeGreaterThanOrEqual(sky.y);
       expect(disc.y + disc.height).toBeLessThan(sky.y + sky.height * .34);
+      expect(disc.x + disc.width / 2).toBeCloseTo(target.x + target.width / 2, 0);
+      expect(disc.y + disc.height / 2).toBeCloseTo(target.y + target.height / 2, 0);
+      expect(target.width).toBeGreaterThanOrEqual(44);
+      expect(target.height).toBeGreaterThanOrEqual(44);
       await slider.press('ArrowRight');
     }
   });
 }
+
+test('the phone drag hint stays beside the active body', async ({ page }) => {
+  for (const width of [320, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const hour of ['06', '12', '18', '21']) {
+      await page.clock.setFixedTime(new Date(`2026-12-28T${hour}:00:00Z`));
+      await page.reload();
+      const slider = page.getByRole('slider');
+      await expect(slider).toHaveAttribute('aria-valuenow', String(Number(hour) * 60));
+      const hint = page.locator('.sun-hint:visible');
+      await expect(hint).toHaveCount(1);
+      await page.evaluate(() => document.fonts.ready);
+      const target = (await slider.boundingBox())!;
+      const label = (await hint.boundingBox())!;
+      expect(label.x).toBeGreaterThanOrEqual(0);
+      expect(label.x + label.width).toBeLessThanOrEqual(width);
+      expect(Math.abs(label.y + label.height / 2 - (target.y + target.height / 2))).toBeLessThan(8);
+      expect(target.x - (label.x + label.width)).toBeLessThan(16);
+    }
+  }
+});

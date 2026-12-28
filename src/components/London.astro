@@ -7,7 +7,6 @@ import mobileNight from '../../assets/plates/mobile-night.png';
 import train from '../../assets/plates/train.png';
 import Skyline from './Skyline.astro';
 import RooftopCat from './RooftopCat.astro';
-import SkyActivity from './SkyActivity.astro';
 import RooftopBreeze from './RooftopBreeze.astro';
 import CityLights from './CityLights.astro';
 
@@ -18,8 +17,9 @@ const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
 );
 ---
 <div class="scene" aria-hidden="true" style={`--day: url("${dayArt.src}"); --night: url("${nightArt.src}"); --small-day: url("${smallDay.src}"); --small-night: url("${smallNight.src}")`}>
-  <Skyline />
-  <SkyActivity />
+  <Skyline nightArt={nightArt.src} mobileNightArt={smallNight.src}>
+    <slot />
+  </Skyline>
   <CityLights dayArt={dayArt.src} />
   <RooftopBreeze />
   <RooftopCat />

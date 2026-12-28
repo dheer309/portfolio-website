@@ -11,8 +11,6 @@ const plates = [
     size: 'desktop', viewBox: '0 0 1991 790',
     glass: 'M1909 560h18v40h-18z M1930 560h14v40h-14z M1947 560h22v40h-22z M1909 605h60v52h-60z',
     room: 'translate(1909 560)',
-    // The Shard. The painted crane lights move with the arm.
-    beacon: [1300, 451],
     // The desktop terraces use the shared daytime artwork's coordinates.
     // x, y, width, height, seconds into the cycle.
     windows: [
@@ -26,7 +24,6 @@ const plates = [
     size: 'mobile', viewBox: '0 0 1717 916',
     glass: 'M1604 560h24v45h-24z M1631 560h19v45h-19z M1654 560h30v45h-30z M1604 613h46v32h-46z M1654 613h30v32h-30z M1604 651h46v24h-46z M1654 651h30v24h-30z',
     room: 'translate(1604 560) scale(1.33 1.2)',
-    beacon: [1064, 321],
     windows: [
       [309, 615, 24, 47, 4], [422, 615, 26, 49, 16], [660, 635, 24, 42, 10],
       [788, 635, 24, 43, 1], [886, 635, 26, 43, 13], [1363, 625, 23, 42, 18],
@@ -35,7 +32,7 @@ const plates = [
   },
 ];
 ---
-{plates.map(({ size, viewBox, glass, room, beacon, windows }) => (
+{plates.map(({ size, viewBox, glass, room, windows }) => (
   <svg class:list={['city-lights', size]} viewBox={viewBox} preserveAspectRatio="none">
     <defs>
       <clipPath id={`glass-${size}`}><path d={glass} /></clipPath>
@@ -44,12 +41,7 @@ const plates = [
           <image href={dayArt} width="1983" height="793" />
         </pattern>
       )}
-      <radialGradient id={`dimmer-${size}`}>
-        <stop offset=".28" stop-color="#110e32" />
-        <stop offset="1" stop-color="#160f37" stop-opacity="0" />
-      </radialGradient>
     </defs>
-    <circle class="beacon" cx={beacon[0]} cy={beacon[1]} r="14" fill={`url(#dimmer-${size})`} />
     <g transform={size === 'desktop' ? `scale(${1991 / 1983} ${790 / 793})` : undefined}>
       {windows.map(([x, y, width, height, offset]) => (
         <g>
@@ -81,17 +73,6 @@ const plates = [
     height: 100%;
     opacity: var(--night-opacity, var(--initial-night, 0));
   }
-  /* Dim the lights already painted into the towers and terraces. */
-  .beacon { animation: signal 3.2s ease-in-out infinite; }
-  .desktop .beacon {
-    transform-box: view-box;
-    transform-origin: center var(--desktop-landmark-baseline);
-    scale: 1 var(--desktop-landmark-scale);
-  }
-  @keyframes signal {
-    0%, 15%, 100% { opacity: 0; }
-    42%, 79% { opacity: .94; }
-  }
   .window { animation: switch 20s steps(1) infinite; }
   @keyframes switch {
     0% { opacity: .98; }
@@ -110,6 +91,6 @@ const plates = [
   }
   @container style(--night-opacity: 0) { .city-lights { display: none; } }
   @media (prefers-reduced-motion: reduce) {
-    .beacon, .window, .neighbour { display: none; }
+    .window, .neighbour { display: none; }
   }
 </style>

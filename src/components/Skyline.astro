@@ -2,6 +2,14 @@
 import ConstructionCrane from './ConstructionCrane.astro';
 import BigBen from './BigBen.astro';
 import LondonEye from './LondonEye.astro';
+import SkyActivity from './SkyActivity.astro';
+import ShardBeacon from './ShardBeacon.astro';
+
+interface Props {
+  nightArt: string;
+  mobileNightArt: string;
+}
+const { nightArt, mobileNightArt } = Astro.props;
 
 // Crop the original artwork in its own coordinate system. Empty sky at the
 // same elevation fills the space behind each sprite, including the night gradient.
@@ -15,7 +23,12 @@ const layouts = [
       [912, 587], [912, 576], [925, 576], [925, 570], [957, 570], [957, 576],
       [973, 576], [973, 592], [1035, 592]],
     birds: [1418, 390, 86, 48], cat: [1861, 434, 79, 55],
-    clouds: [[209, 447, 388, 59], [717, 476, 340, 63], [1618, 469, 192, 39]],
+    clouds: [
+      { bounds: [209, 447, 388, 59], name: 'west' },
+      { bounds: [717, 476, 340, 63], name: 'central' },
+      { bounds: [1618, 469, 192, 39], name: 'east', crossesOrbit: true },
+    ],
+    branch: [1760, 150, 223, 240],
   },
   {
     name: 'mobile', width: 1717, height: 916,
@@ -24,7 +37,12 @@ const layouts = [
       [634, 480], [634, 470], [644, 470], [644, 480], [653, 480],
       [653, 487], [707, 487], [707, 478], [740, 478]],
     birds: [1117, 210, 118, 58], cat: [1545, 390, 104, 79],
-    clouds: [[236, 233, 412, 86], [649, 278, 351, 80], [1246, 260, 286, 61]],
+    clouds: [
+      { bounds: [236, 233, 412, 86], name: 'west' },
+      { bounds: [649, 278, 351, 80], name: 'central', crossesOrbit: true },
+      { bounds: [1246, 260, 286, 61], name: 'east', crossesOrbit: true },
+    ],
+    branch: [1560, 130, 157, 235],
   },
 ];
 
@@ -52,12 +70,16 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
     return (
       <div class:list={['plate', name, time]}>
         {clearNight && <div class="terraces-and-railway" />}
+        {time === 'night' && <ShardBeacon size={name} src={clearNight ? nightArt : mobileNightArt} />}
         {clearNight
           ? <span class="roof" style={crop([1859, 448, 79, 42], artWidth, artHeight)} />
           : <>
             <span class="roof" style={crop(cat, width, height)} />
             <span class="birds" style={crop(birds, width, height)} />
-            {time === 'day' && clouds.map(bounds => <span class="cloud" style={crop(bounds, width, height)} />)}
+            {/* Keep the clouds outside the orbit behind the landmarks. */}
+            {time === 'day' && clouds.map(cloud => (
+              <span class:list={['cloud-patch', cloud.name, { cloud: !cloud.crossesOrbit }]} style={crop(cloud.bounds, width, height)} />
+            ))}
           </>}
         <ConstructionCrane size={name} time={time} width={artWidth} height={artHeight} />
         <div class="roofline" style={`clip-path: polygon(0 0, ${edge}, 100% 0)`}>
@@ -70,22 +92,40 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
     );
   })
 ))}
+<SkyActivity>
+  <!-- Stars sit behind the disc. The masks pick out only cloud and leaf
+       pixels, leaving the disc visible through gaps in the original art. -->
+  <slot />
+  {layouts.map(({ name, width, height, clouds, branch }) => (
+    <>
+      <div class:list={['sky-foreground', name, 'day']}>
+        {clouds.map(cloud => cloud.crossesOrbit && <span class:list={['cloud', cloud.name]} style={crop(cloud.bounds, width, height)} />)}
+        <span class="branch" style={crop(branch, width, height)} />
+      </div>
+      <div class:list={['sky-foreground', name, 'night']}>
+        {name === 'mobile' && clouds.map(cloud => cloud.crossesOrbit && <span class="night-cloud" style={crop(cloud.bounds, width, height)} />)}
+        <span class="branch" style={crop(branch, width, height)} />
+      </div>
+    </>
+  ))}
+</SkyActivity>
 <style>
   .art-filters { position: absolute; }
-  .plate {
+  .plate, .sky-foreground {
     position: absolute;
     inset: 0;
     container-type: size;
-    background: var(--art) center / 100% 100% no-repeat;
   }
-  .desktop.day { --art: var(--day); }
-  .desktop.night { --art: var(--night); }
-  .mobile.day { --art: var(--small-day); }
-  .mobile.night { --art: var(--small-night); }
-  .plate.night { opacity: var(--night-opacity, var(--initial-night, 0)); }
+  .plate { background: var(--art) center / 100% 100% no-repeat; }
+  .desktop.day { --art: var(--day); --mask: url(/sky-mask-london.png); }
+  .desktop.night { --art: var(--night); --mask: url(/sky-mask-night.png); }
+  .mobile.day { --art: var(--small-day); --mask: url(/sky-mask-mobile.png); }
+  .mobile.night { --art: var(--small-night); --mask: url(/sky-mask-mobile-night.png); }
+  .night { opacity: var(--night-opacity, var(--initial-night, 0)); }
+  .sky-foreground.day { opacity: calc(1 - var(--night-opacity, var(--initial-night, 0))); }
   /* Align the painted night towers to their daytime outlines. Fade the
      correction into the surrounding sky and rooftops at the edges. */
-  .desktop.night::before {
+  .plate.desktop.night::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -138,9 +178,13 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
   }
   @media (min-width: 761px) { .mobile { display: none; } }
   @media (max-width: 760px) { .desktop { display: none; } }
-  span, .cloud::before {
+  .cloud, .cloud-patch { position: absolute; }
+  .roof, .birds, .tank, .branch, .night-cloud, .cloud::before {
     position: absolute;
     background: var(--art) calc(-1 * var(--x)) calc(-1 * var(--y)) / 100cqw 100cqh no-repeat;
+  }
+  .branch, .night-cloud, .sky-foreground .cloud::before {
+    mask: var(--mask) calc(-1 * var(--x)) calc(-1 * var(--y)) / 100cqw 100cqh no-repeat;
   }
   .roof { background-position-x: -85cqw; }
   .mobile .roof { background-size: 200cqw 100cqh; background-position-x: -174cqw; }
@@ -148,17 +192,15 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
   /* Fill the old water tank's footprint with sky at the same elevation. */
   .desktop.night .tank { background-size: 200cqw 100cqh; background-position-x: -72cqw; }
   .mobile .tank { background-position-x: -38.2cqw; }
-  .desktop.day .tank, .cloud { background: #feefdb; }
-  .cloud:last-child::before { translate: -4cqw 0; }
-  .mobile .cloud:nth-child(4) { --travel: 2.8cqw; }
-  .mobile .cloud:nth-child(3) { --travel: 2cqw; }
+  .desktop.day .tank, .cloud-patch { background: #feefdb; }
+  .mobile .central { --travel: 2.8cqw; }
+  .mobile .west { --travel: 2cqw; }
   .cloud::before {
     content: '';
     inset: 0;
     animation: drift 34s linear -10s infinite;
   }
-  .cloud:nth-child(4)::before { animation-duration: 29s; animation-delay: -17s; }
-  .cloud:last-child::before { animation-duration: 43s; animation-delay: -27s; }
+  .cloud.central::before { animation-duration: 29s; animation-delay: -17s; }
   @keyframes drift {
     from { opacity: 0; transform: translate(-1cqw, -1cqh); }
     14%, 82% { opacity: 1; }
