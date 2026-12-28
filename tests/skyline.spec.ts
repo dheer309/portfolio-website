@@ -113,3 +113,20 @@ test('reduced motion leaves complete static scenes by day and night', async ({ p
     expect(await page.locator('.scene').evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   }
 });
+
+for (const width of [320, 390, 430, 760]) {
+  test(`the sun and moon stay above the mobile skyline at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const sky = (await page.locator('.plate.mobile.day').boundingBox())!;
+    // The Shard's tip is 34% down the mobile artwork. Check the full disc,
+    // including both sides of the sunrise and sunset handoffs.
+    const slider = page.getByRole('slider');
+    await slider.press('Home');
+    for (let step = 0; step < 48; step++) {
+      const disc = (await slider.locator('.celestial-disc').boundingBox())!;
+      expect(disc.y).toBeGreaterThanOrEqual(sky.y);
+      expect(disc.y + disc.height).toBeLessThan(sky.y + sky.height * .34);
+      await slider.press('ArrowRight');
+    }
+  });
+}

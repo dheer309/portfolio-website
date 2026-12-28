@@ -34,13 +34,16 @@ const hint = 'Drag to change the time';
     .sun-path:not([data-used]) .mobile-hint {
       display: block;
       position: absolute;
-      top: 1%;
-      right: 12%;
+      top: -.5rem;
+      right: 39%;
       font-size: .65rem;
       opacity: .8;
     }
     .sun-path { height: calc(100vw * 916 / 1717); }
-    .sun-control { top: var(--sun-y, 25%); }
-    .moon-control { top: var(--moon-y, 73%); }
+    /* The mobile Shard starts 34% down the art. Keep the arc above it
+       and shift both ends away from the branches on the right. */
+    .celestial { margin-left: -5%; }
+    .sun-control { top: calc(3% + var(--sun-y, 25%) * .4); }
+    .moon-control { top: calc(3% + var(--moon-y, 73%) * .4); }
   }
 </style>
