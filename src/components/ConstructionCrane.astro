@@ -13,12 +13,12 @@ const { size, time, width, height } = Astro.props;
 const mobile = size === 'mobile';
 const night = time === 'night';
 const layout = mobile
-  ? { x: 1313, y: 428, scale: 1.24, place: -56, drop: 13, roof: 29,
+  ? { x: 1313, y: 428, scale: 1.24, west: [-55, 29], east: [33, night ? 42 : 40],
       patches: [[1241, 365, 178, 63, 655], [1248, 428, 30, 8, 666]] }
   : night
-    ? { x: 1552, y: 539, scale: 1, place: -29, drop: 22, roof: 46,
+    ? { x: 1552, y: 539, scale: 1, west: [-29, 46], east: [61, 34],
         patches: [[1502, 485, 142, 54, 1342], [1506, 539, 29, 8, 1370], [1598, 539, 14, 19, 1639]] }
-    : { x: 1546, y: 542, scale: 1, place: -26, drop: 20, roof: 41,
+    : { x: 1546, y: 542, scale: 1, west: [-26, 41], east: [61, 32],
         patches: [[1508, 506, 115, 36, 1350], [1510, 542, 20, 6, 1350], [1593, 542, 13, 17, 1639]] };
 
 function skyPatch([x, y, w, h, sampleX]: number[]) {
@@ -27,38 +27,39 @@ function skyPatch([x, y, w, h, sampleX]: number[]) {
     background-position: ${-sampleX / width * 100}cqw ${-y / height * 100}cqh`;
 }
 
-const { x, y, scale, place, drop, roof, patches } = layout;
-const legTop = drop + 7;
+const { x, y, scale, west, east, patches } = layout;
+const dockHeight = 6;
+const greenhouseBottom = 18;
+const westDepth = west[1] - dockHeight - greenhouseBottom;
+const eastDepth = east[1] - dockHeight - greenhouseBottom;
 ---
 {patches.map(patch => <span class="crane-patch" style={skyPatch(patch)} />)}
 <svg class:list={['construction', time]} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none"
-  style={`--place: ${place}; --drop: ${drop}`}>
+  style={`--west-trolley: ${-west[0]}; --east-trolley: ${east[0]}; --west-depth: ${westDepth}; --east-depth: ${eastDepth}`}>
   <g transform={`translate(${x} ${y}) scale(${scale})`}>
-    <g transform={`translate(${place} ${legTop})`}>
-      <path class="scaffold" d={`M-11 0h3v${roof - legTop}h-3z M8 0h3v${roof - legTop}H8z M-8 6H8v2H-8z`} />
-      <path class="railing" d={`M-12 ${roof - legTop - 2}h24v2h-24z`} />
-      <g class="seated-beam">
-        <path class="beam" d="M-12-8h24v8h-24z" />
-        <path class="beam-edge" d="M-12-8h24v2h-24z M-12-2h24v2h-24z M-8-6h3v2h2v2h-3v-2h-2z M0-6h3v2H1v2h-3v-2h2z M7-6h3v2H8v2H5v-2h2z" />
+    {[west, east].map(([center, roof]) => (
+      <g class="dock" transform={`translate(${center} ${roof})`}>
+        <path class="platform" d="M-19-6h38v3h-9v3H7v-3H-7v3h-3v-3h-9z" />
+        <path class="platform-edge" d="M-18-6h36v1h-36z" />
+        <path class="dock-markers" d="M-18-5h3v2h-3z M15-5h3v2h-3z" />
       </g>
-      <path class="bolt-glint" d="M-10-7h2v-2h1v2h2v1h-2v2h-1v-2h-2z M8-4h2v-2h1v2h2v1h-2v2h-1v-2H8z" />
-    </g>
+    ))}
 
     <g class="crane-mechanism">
       <g class="jib">
-        <path class="jib-metal" d="M-38-12h32v-2H8v-2h14v-2h14v-2h14v-2h14v-2h15v7H64v2H50v2H36v2H22v2H8v2h-46z" />
-        <path class="jib-holes" d="M-32-10h9v2h-9z M-20-10h10v2h-10z M9-14h9v2H9z M23-16h9v2h-9z M37-18h9v2h-9z M51-20h9v2h-9z M65-22h9v2h-9z" />
-        <path class="jib-metal" d="M-36-8h12v8h-12z" />
-        <path class="stays" d="M-30-11 0-37 72-23" />
+        <path class="jib-metal" d="M-38-20h117v6H-38z" />
+        <path class="jib-holes" d="M-32-18h8l-2 3h-6z M-21-18h8v3h-6z M7-18h8l-3 3H7z M19-18h8v3h-5z M31-18h8l-3 3h-5z M43-18h8v3h-5z M55-18h8l-3 3h-5z M67-18h8v3h-5z" />
+        <path class="jib-metal" d="M-36-14h11v6h-11z" />
+        <path class="stays" d="M-30-18 0-37 72-18" />
         <g class="crane-beacons">
-          <circle cx="-36" cy="-10" r="6" />
-          <circle cx="77" cy="-20" r="6" />
-          <path d="M-38-12h4v4h-4z M75-22h4v4h-4z" />
+          <circle cx="-36" cy="-16" r="6" />
+          <circle cx="77" cy="-17" r="6" />
+          <path d="M-38-18h4v4h-4z M75-19h4v4h-4z" />
         </g>
       </g>
 
-      <path class="jib-metal" d="M-3-36h6v25h-6z M-8-10H5v10H-8z" />
-      <path class="jib-holes" d="M-1-33h2v18h-2z M-6-8H0v5h-6z" />
+      <path class="jib-metal" d="M-3-36h6v24h-6z M-8-13H5V0H-8z" />
+      <path class="jib-holes" d="M-1-33h2v14h-2z M-6-11H0v6h-6z" />
       <g class="crane-beacons">
         <circle cy="-37" r="7" />
         <path d="M-2-39h4v4h-4z" />
@@ -69,11 +70,15 @@ const legTop = drop + 7;
         <path class="hoist-line" d="M0-14v1" />
         <g class="crane-hook">
           <path class="hook-metal" d="M-2-15h4v4h-1v2h-4v-2h2v-1h-1z" />
-          <g class="carried-beam">
-            <path class="slings" d="M-9-1 0-10 9-1" />
-            <g transform="translate(0 7)">
-              <path class="beam" d="M-12-8h24v8h-24z" />
-              <path class="beam-edge" d="M-12-8h24v2h-24z M-12-2h24v2h-24z M-8-6h3v2h2v2h-3v-2h-2z M0-6h3v2H1v2h-3v-2h2z M7-6h3v2H8v2H5v-2h2z" />
+          <g class="greenhouse-rig">
+            <path class="slings" d="M-13 2 0-10 13 2" />
+            <g class="greenhouse">
+              <path class="greenhouse-frame" d="M-19 15h2V3h3V0h4v-3h5v-3H5v3h5v3h4v3h3v12h2v3h-38z" />
+              <path class="glass" d="M-14 5h28v10h-28z M-11 2h22v2h-22z M-8-1H8v2H-8z M-4-4h8v2h-8z" />
+              <path class="greenhouse-lamp" d="M-14 5h28v10h-28z M-11 2h22v2h-22z M-8-1H8v2H-8z M-4-4h8v2h-8z" />
+              <path class="plants" d="M-13 15v-4h2V8h2v3h2V9h2v6z M-3 15v-4h2v-2h2v2h2v4z M6 15V9h2V7h2v3h2v5z" />
+              <path class="mullions" d="M-8 4h1v11h-1z M0-5h1v20H0z M7 4h1v11H7z M-15 4h30v1h-30z" />
+              <path class="greenhouse-edge" d="M-17 16h34v1h-34z M-4-6h8v1h-8z" />
             </g>
           </g>
         </g>
@@ -96,16 +101,22 @@ const legTop = drop + 7;
     --metal: #aa6148;
     --cutout: #e5ad86;
     --steel: #77616c;
-    --cargo: #9d6654;
-    --edge: #e0a576;
+    --frame: #595b50;
+    --edge: #c1af8f;
+    --glass: #b9bf9a;
+    --foliage: #566b46;
+    --marker: #a96d42;
     --cable: #8c6e64;
   }
   .night {
     --metal: #52333d;
     --cutout: #8b5346;
     --steel: #514460;
-    --cargo: #55465e;
-    --edge: #c48a59;
+    --frame: #34334e;
+    --edge: #b18576;
+    --glass: #6b6f8c;
+    --foliage: #394940;
+    --marker: #efa454;
     --cable: #756583;
   }
   .jib-metal { fill: var(--metal); }
@@ -113,11 +124,19 @@ const legTop = drop + 7;
   .stays, .hoist-line, .slings { fill: none; stroke: var(--cable); }
   .stays, .slings { stroke-width: 1.6; }
   .hoist-line { stroke-width: 1.8; }
-  .hook-metal, .scaffold { fill: var(--steel); }
-  .railing { fill: var(--cable); }
-  .beam { fill: var(--cargo); }
-  .beam-edge { fill: var(--edge); }
-  .bolt-glint { fill: #fff4c5; opacity: 0; }
+  .hook-metal, .platform { fill: var(--steel); }
+  .platform-edge, .greenhouse-edge { fill: var(--edge); }
+  .dock-markers { fill: var(--marker); }
+  .greenhouse-frame, .mullions { fill: var(--frame); }
+  .glass { fill: var(--glass); }
+  .plants { fill: var(--foliage); }
+  .greenhouse-lamp { display: none; }
+  .night .greenhouse-lamp {
+    display: inline;
+    fill: #ffd386;
+    opacity: .86;
+    animation: greenhouse-light var(--crate-trip) linear infinite;
+  }
 
   .crane-beacons { display: none; }
   .night .crane-beacons { display: inline; animation: crane-beacon 4s ease-in-out infinite; }
@@ -125,29 +144,49 @@ const legTop = drop + 7;
   .crane-beacons path { fill: #fb8051; }
   @keyframes crane-beacon { 0%, 25%, 100% { opacity: 1; } 48%, 72% { opacity: .3; } }
 
-  /* Animate one projected arm position and one cable length. The jib,
-     trolley, cable and hook all read those same two values. */
-  @property --crane-reach { syntax: '<number>'; inherits: true; initial-value: 61; }
+  /* Turn and pitch the jib in projection. The trolley follows a point on
+     that same arm, while the hoist stays vertical and the greenhouse sways. */
+  @property --crane-turn { syntax: '<number>'; inherits: true; initial-value: 1; }
+  @property --crane-pitch { syntax: '<number>'; inherits: true; initial-value: 0; }
+  @property --crane-trolley { syntax: '<number>'; inherits: true; initial-value: 61; }
   @property --crane-depth { syntax: '<number>'; inherits: true; initial-value: 10; }
-  .crane-mechanism { animation: crane-install 15s linear both; }
-  .jib { transform: scaleX(calc(var(--crane-reach, 61) / 61)); }
-  .trolley { transform: translateX(calc(var(--crane-reach, 61) * 1px)); }
-  .hoist-line { transform-origin: 0 -14px; transform: scaleY(var(--crane-depth, 10)); }
-  .crane-hook { transform: translateY(calc(var(--crane-depth, 10) * 1px)); }
-
-  @keyframes crane-install {
-    0% { --crane-reach: 61; --crane-depth: 22; animation-timing-function: ease-in-out; }
-    18% { --crane-reach: 61; --crane-depth: 4; animation-timing-function: ease-in-out; }
-    46% { --crane-reach: var(--place); --crane-depth: 4; animation-timing-function: ease-in-out; }
-    61%, 65% { --crane-reach: var(--place); --crane-depth: var(--drop); }
-    80% { --crane-reach: var(--place); --crane-depth: 8; animation-timing-function: ease-in-out; }
-    100% { --crane-reach: 45; --crane-depth: 10; }
+  .construction { --crate-trip: 28s -2s; }
+  .crane-mechanism {
+    --crane-trolley: var(--east-trolley);
+    --crane-depth: var(--east-depth);
+    animation: crane-shuttle var(--crate-trip) linear infinite;
   }
-  /* Keep the new roof beam in place once the hook has let go. */
-  .carried-beam { visibility: hidden; animation: crane-release 15s steps(1) both; }
-  .seated-beam { animation: crane-seat 15s steps(1) both; }
-  .bolt-glint { animation: crane-glint 15s linear both; }
-  @keyframes crane-release { 0% { visibility: visible; } 64% { visibility: hidden; } }
-  @keyframes crane-seat { 0% { visibility: hidden; } 64% { visibility: visible; } }
-  @keyframes crane-glint { 0%, 63%, 69%, 100% { opacity: 0; } 64% { opacity: .9; } }
+  .jib { transform: matrix(var(--crane-turn), var(--crane-pitch), 0, 1, 0, 0); }
+  .trolley {
+    transform: translate(
+      calc(var(--crane-turn) * var(--crane-trolley) * 1px),
+      calc(var(--crane-pitch) * var(--crane-trolley) * 1px)
+    );
+  }
+  .hoist-line { transform-origin: 0 -14px; transform: scaleY(var(--crane-depth)); }
+  .crane-hook { transform: translateY(calc(var(--crane-depth) * 1px)); }
+  .greenhouse-rig {
+    transform-origin: 0 -10px;
+    animation: greenhouse-sway var(--crate-trip) ease-in-out infinite;
+  }
+
+  @keyframes crane-shuttle {
+    0%, 96%, 100% { --crane-turn: 1; --crane-pitch: 0; --crane-trolley: var(--east-trolley); --crane-depth: var(--east-depth); }
+    10% { --crane-turn: 1; --crane-pitch: 0; --crane-trolley: var(--east-trolley); --crane-depth: var(--east-depth); animation-timing-function: ease-in-out; }
+    24%, 86% { --crane-turn: 1; --crane-pitch: 0; --crane-trolley: var(--east-trolley); --crane-depth: 2; animation-timing-function: ease-in-out; }
+    32%, 78% { --crane-turn: 0; --crane-pitch: -.28; --crane-depth: 4; }
+    39%, 70% { --crane-turn: -1; --crane-pitch: 0; --crane-trolley: var(--west-trolley); --crane-depth: 2; animation-timing-function: ease-in-out; }
+    49%, 60% { --crane-turn: -1; --crane-pitch: 0; --crane-trolley: var(--west-trolley); --crane-depth: var(--west-depth); animation-timing-function: ease-in-out; }
+  }
+  @keyframes greenhouse-sway {
+    0%, 18%, 49%, 64%, 96%, 100% { transform: rotate(0); }
+    30%, 82% { transform: rotate(-9deg); }
+    39%, 75% { transform: rotate(9deg); }
+    44% { transform: rotate(-3deg); }
+    91% { transform: rotate(3deg); }
+  }
+  @keyframes greenhouse-light {
+    0%, 10%, 53%, 60%, 100% { opacity: .86; }
+    13%, 48%, 64%, 95% { opacity: .18; }
+  }
 </style>

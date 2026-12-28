@@ -27,30 +27,44 @@ test('the painted clouds drift east while the rooftop cat flicks its tail', asyn
   expect(frames[2].tail).toEqual(frames[0].tail);
 });
 
-test('the crane carries the beam across and leaves it on the roof', async ({ page }) => {
-  const frames = await page.locator('.desktop.day .construction').evaluate(crane => {
-    const animations = crane.getAnimations({ subtree: true });
-    const trolley = crane.querySelector('.trolley')!;
-    const cargo = crane.querySelector('.carried-beam')!;
-    const installed = crane.querySelector('.seated-beam')!;
-    for (const animation of animations) animation.pause();
-    return [2800, 9500, 10000, 18000].map(time => {
-      for (const animation of animations) animation.currentTime = time;
+for (const width of [390, 1440]) {
+  test(`the crane docks at both roofs and repeats the trip at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const size = width === 390 ? 'mobile' : 'desktop';
+    const frames = await page.locator(`.${size}.day .construction`).evaluate(crane => {
+      const mechanism = crane.querySelector('.crane-mechanism')!;
+      const greenhouse = crane.querySelector('.greenhouse')!;
+      const [west, east] = crane.querySelectorAll('.dock .platform');
+      const animations = crane.getAnimations({ subtree: true });
+      for (const animation of animations) animation.pause();
+
+      const center = (box: DOMRect) => (box.left + box.right) / 2;
+      const position = (time: number, dock: Element) => {
+        for (const animation of animations) animation.currentTime = time;
+        const cabinBox = greenhouse.getBoundingClientRect();
+        const dockBox = dock.getBoundingClientRect();
+        return { x: center(cabinBox) - center(dockBox), y: cabinBox.bottom - dockBox.top };
+      };
+
       return {
-        trolleyX: trolley.getBoundingClientRect().x,
-        beamY: cargo.getBoundingClientRect().bottom,
-        roofY: installed.getBoundingClientRect().bottom,
-        carried: getComputedStyle(cargo).visibility,
-        installed: getComputedStyle(installed).visibility,
+        east: position(0, east),
+        lifted: position(4800, east),
+        west: position(13200, west),
+        returnTrip: position(21800, west),
+        secondLap: position(28000, east),
+        secondArrival: position(41200, west),
+        iterations: getComputedStyle(mechanism).animationIterationCount,
       };
     });
+    expect(frames.iterations).toBe('infinite');
+    for (const docked of [frames.east, frames.west, frames.secondLap, frames.secondArrival]) {
+      expect(docked.x).toBeCloseTo(0, 1);
+      expect(docked.y).toBeCloseTo(0, 1);
+    }
+    expect(frames.lifted.y).toBeLessThan(0);
+    expect(frames.returnTrip.x).toBeGreaterThan(0);
   });
-  expect(frames[1].trolleyX).toBeLessThan(frames[0].trolleyX);
-  expect(frames[1].beamY).toBeCloseTo(frames[1].roofY, 1);
-  expect(frames.map(frame => [frame.carried, frame.installed])).toEqual([
-    ['visible', 'hidden'], ['visible', 'hidden'], ['hidden', 'visible'], ['hidden', 'visible'],
-  ]);
-});
+}
 
 for (const width of [390, 768, 1440]) {
   test(`the flock clears the copy and the plane at ${width}px`, async ({ page }) => {
