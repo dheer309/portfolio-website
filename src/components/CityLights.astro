@@ -1,0 +1,93 @@
+---
+// Coordinates are in each night plate's native pixels. The glass paths leave
+// the wooden frames in front of the neighbour as they pass the window.
+const beaconDelays = [0, -1.1, -2, -2, -2];
+const plates = [
+  {
+    size: 'desktop', viewBox: '0 0 1991 790',
+    glass: 'M1909 560h18v40h-18z M1930 560h14v40h-14z M1947 560h22v40h-22z M1909 605h60v52h-60z',
+    room: 'translate(1909 560)',
+    // Shard, water tower, crane.
+    beacons: [[1300, 451], [672, 500], [1553, 501], [1520, 536], [1627, 519]],
+    // x, y, width, height, seconds into the cycle.
+    windows: [
+      [338, 651, 14, 24, 4], [460, 651, 14, 24, 16], [586, 656, 14, 24, 10],
+      [741, 663, 14, 22, 1], [899, 663, 13, 22, 7], [1083, 674, 12, 19, 13],
+      [1365, 664, 13, 21, 18], [1609, 664, 12, 20, 11], [1779, 666, 15, 21, 2],
+    ],
+  },
+  {
+    size: 'mobile', viewBox: '0 0 1717 916',
+    glass: 'M1604 560h24v45h-24z M1631 560h19v45h-19z M1654 560h30v45h-30z M1604 613h46v32h-46z M1654 613h30v32h-30z M1604 651h46v24h-46z M1654 651h30v24h-30z',
+    room: 'translate(1604 560) scale(1.33 1.2)',
+    beacons: [[1064, 321], [568, 370], [1313, 384], [1259, 417], [1405, 402]],
+    windows: [
+      [309, 615, 24, 47, 4], [422, 615, 26, 49, 16], [660, 635, 24, 42, 10],
+      [788, 635, 24, 43, 1], [886, 635, 26, 43, 13], [1363, 625, 23, 42, 18],
+      [1456, 635, 23, 41, 7],
+    ],
+  },
+];
+---
+{plates.map(({ size, viewBox, glass, room, beacons, windows }) => (
+  <svg class:list={['city-lights', size]} viewBox={viewBox} preserveAspectRatio="none">
+    <defs>
+      <clipPath id={`glass-${size}`}><path d={glass} /></clipPath>
+      <radialGradient id={`dimmer-${size}`}>
+        <stop offset=".28" stop-color="#110e32" />
+        <stop offset="1" stop-color="#160f37" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    {beacons.map(([x, y], i) => (
+      <circle class="beacon" cx={x} cy={y} r="14" fill={`url(#dimmer-${size})`}
+        style={`animation-delay: ${beaconDelays[i]}s`} />
+    ))}
+    {windows.map(([x, y, width, height, offset]) => (
+      <g class="window" style={`animation-delay: -${offset}s`}>
+        <rect x={x} y={y} width={width} height={height} fill="#11162f" />
+        <path d={`M${x + width / 2} ${y}v${height} M${x} ${y + height / 2}h${width}`} stroke="#04091c" stroke-width={width / 6} />
+      </g>
+    ))}
+    <g clip-path={`url(#glass-${size})`}>
+      <g transform={room}>
+        <g class="neighbour" shape-rendering="crispEdges" fill="#25192a">
+          <path d="M12 12h11v2h4v4h2v3h-3v5l4 4v2h-4v5h-6v6l6 4v4h4v8h3v41H0V60h2v-8h4v-5l5-3v-9H8v-4H5V19h2v-4h5z" />
+          <path d="M11 43h10v2h4v4H7v-4h4zM27 53h2v8h-2zM22 21h4v5l4 4v2h-4v5h-4v-3h2v-3h-2z" fill="#814133" />
+        </g>
+      </g>
+    </g>
+  </svg>
+))}
+<style>
+  .city-lights {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: var(--night-opacity, var(--initial-night, 0));
+  }
+  /* Dim the lights already painted into the towers and terraces. */
+  .beacon { animation: signal 3.2s ease-in-out infinite; }
+  @keyframes signal {
+    0%, 15%, 100% { opacity: 0; }
+    42%, 79% { opacity: .94; }
+  }
+  .window { animation: switch 20s steps(1) infinite; }
+  @keyframes switch {
+    0% { opacity: .98; }
+    33%, 100% { opacity: 0; }
+  }
+  .neighbour { animation: pass 22s steps(1) infinite; }
+  @keyframes pass {
+    0%, 4% { transform: translateX(-36px); animation-timing-function: steps(13); }
+    9%, 13% { transform: translateX(3px); animation-timing-function: steps(21); }
+    19%, 100% { transform: translateX(66px); }
+  }
+  .mobile { display: none; }
+  @media (max-width: 760px) {
+    .desktop { display: none; }
+    .mobile { display: block; }
+  }
+  @container style(--night-opacity: 0) { .city-lights { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .city-lights { display: none; } }
+</style>

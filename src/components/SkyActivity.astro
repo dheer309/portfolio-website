@@ -1,68 +1,167 @@
 ---
-// Ambient details sit above the illustrated plates; the artwork itself stays intact.
+// Leave the name, intro and time controls in open sky. The mobile illustration
+// sits below the copy, so it has its own strip of sky above the rooftops.
+const stars = [
+  [12, 26], [15, 43], [19, 56], [24, 53], [30, 58], [36, 54], [38, 56],
+  [45, 53], [52, 58], [61, 53], [63, 17], [66, 21], [68, 10], [69, 36],
+  [73, 49], [75, 16], [80, 42], [82, 23], [85, 52], [88, 19], [89, 34],
+];
 ---
-<div class="sky-activity" aria-hidden="true">
-  <div class="plane">
-    <svg viewBox="0 0 42 14" fill="currentColor" shape-rendering="crispEdges">
-      <path d="M0 5h3v2h8L8 2h4l7 5h12l4-3h4l-2 3h4v3H25l-7 4h-4l3-4H5L0 7z" />
+<div class="sky-activity">
+  <div class="stars">
+    {stars.map(([x, y], index) => (
+      <span class="star" style={`left:${x}%; top:${y}%; animation-delay:-${index % 7}s`}></span>
+    ))}
+    <svg class="meteor" viewBox="0 0 56 18" shape-rendering="crispEdges" fill="#ffe5ba">
+      <path d="M0 15h3v3H0zM3 14h5v2H3zM8 13h4v2H8z" />
+      <path opacity=".62" d="M12 12h4v2h-4zM16 11h4v1h-4zM20 10h4v1h-4zM24 9h4v1h-4z" />
+      <path opacity=".3" d="M28 8h3v1h-3zM32 7h4v1h-4zM38 5h4v1h-4zM45 3h3v1h-3zM53 1h2v1h-2z" />
     </svg>
-    <span class="plane-light"></span>
   </div>
-  <div class="chimney-smoke"><i></i><i></i><i></i></div>
-  <div class="chimney-smoke chimney-smoke-two"><i></i><i></i><i></i></div>
-  <div class="falling-leaf leaf-one"><svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path fill="#b88c40" d="M3 0h3v2h2v4H6v2H3V7H1V4h2z"/><path fill="#695c36" d="M4 3h1v5H4z"/></svg></div>
-  <div class="falling-leaf leaf-two"><svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path fill="#c5a45a" d="M3 0h3v2h2v4H6v2H3V7H1V4h2z"/><path fill="#695c36" d="M4 3h1v5H4z"/></svg></div>
-  <div class="night-details">
-    <i class="star star-one"></i><i class="star star-two"></i><i class="star star-three"></i><i class="star star-four"></i>
-    <i class="beacon"></i><i class="window-light window-one"></i><i class="window-light window-two"></i>
+  <div class="plane">
+    <svg viewBox="0 0 40 14" shape-rendering="crispEdges">
+      <path fill="currentColor" d="M0 1h4v1h1v1h1v1h1v1h10L13 1h4l7 4h9v1h3v1h2v1h2v2H7V9H4V8H2V5H1z" />
+      <path fill="#cf7146" d="M0 1h4v1h1v1h1v1H1V3H0zM21 9h5v2h-5z" />
+      <path fill="#a6adc0" d="M7 5h26v1h-2v1h-2V6H7zM7 7h2v1H7zm4 0h2v1h-2zm4 0h2v1h-2zm4 0h2v1h-2zm4 0h2v1h-2z" />
+      <path fill="currentColor" d="M19 8h6v2h-2v1h-2v1h-2v1h-2v1h-5v-1h2v-2h2v-1h2V9h1z" />
+      <path class="navigation-light" fill="#ffb480" d="M12 12h3v2h-3z" />
+    </svg>
+  </div>
+  <div class="flock">
+    {[0, 1, 2].map(() => (
+      <svg class="gull" viewBox="0 0 16 10" shape-rendering="crispEdges" fill="currentColor">
+        <g class="wings">
+          <path d="M0 1h4v1h2v1h1v2h2V3h1V2h2V1h4v2h-4v1h-1v2h-1v1H9v1H7V7H6V6H5V4H4V3H0z" />
+          <path transform="translate(16)" d="M0 3h5v1h2v1h2V4h2V3h5v2h-5v1h-1v1H6V6H5V5H0z" />
+          <path transform="translate(32)" d="M0 5h5V4h6v1h5v2h-5V6h-1v1H6V6H5v1H0z" />
+          <path transform="translate(48)" d="M1 8h2V6h2V5h2V4h2v1h2v1h2v2h2v2h-3V8h-2V7H6v1H4v2H1z" />
+        </g>
+      </svg>
+    ))}
   </div>
 </div>
 <style>
-  .sky-activity { position: absolute; inset: 0; overflow: hidden; container-type: size; pointer-events: none; color: #33414c; }
-  :global([data-scene="night"]) .sky-activity { color: #9facc2; }
-  svg { display: block; width: 100%; height: auto; }
-  .plane { position: absolute; left: 0; top: 55%; width: clamp(22px, 1.7vw, 34px); opacity: .72; transform: translateX(-100%); animation: fly-across 100s linear -35s infinite; }
-  .plane-light { position: absolute; width: 3px; height: 3px; left: 50%; top: 48%; opacity: var(--night-opacity, 0); }
-  .plane-light::after { content: ''; display: block; width: 100%; height: 100%; background: #ff8c70; animation: blink 3s steps(1, end) infinite; }
-  @keyframes fly-across { to { transform: translateX(100cqw); } }
-
-  /* Little square puffs rise from a chimney rather than covering the skyline. */
-  .chimney-smoke { position: absolute; left: 12.6%; top: 69%; width: 2px; height: 2px; }
-  .chimney-smoke-two { left: 42.5%; top: 75.2%; }
-  .chimney-smoke i { position: absolute; width: clamp(3px, .27vw, 5px); aspect-ratio: 1; background: #a7a09b; opacity: 0; box-shadow: 3px 0 #aaa6a0, 0 -3px #bab0aa; animation: smoke-rise 6s steps(12, end) infinite; }
-  .chimney-smoke i:nth-child(2) { animation-delay: -2s; }
-  .chimney-smoke i:nth-child(3) { animation-delay: -4s; }
-  @keyframes smoke-rise { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .45; } 100% { opacity: 0; transform: translate(12px, -32px); } }
-
-  .falling-leaf { position: absolute; width: clamp(5px, .45vw, 9px); opacity: 0; animation: leaf-fall 17s linear infinite; }
-  .leaf-one { left: 7%; top: 38%; animation-delay: -5s; }
-  .leaf-two { right: 7%; top: 29%; animation-duration: 23s; animation-delay: -15s; }
-  @keyframes leaf-fall { 0%, 100% { opacity: 0; transform: translate(0, 0) rotate(0); } 12% { opacity: .85; } 75% { opacity: .8; } 95% { opacity: 0; transform: translate(28px, 76px) rotate(150deg); } }
-
-  .night-details { position: absolute; inset: 0; opacity: var(--night-opacity, 0); }
-  .star { position: absolute; width: 2px; height: 2px; background: #e3d9b6; box-shadow: 0 0 3px #e3d9b6; animation: twinkle 5s ease-in-out infinite alternate; }
-  .star-one { left: 25%; top: 54%; } .star-two { left: 47%; top: 57%; animation-delay: -2s; }
-  .star-three { left: 71%; top: 53%; animation-delay: -3s; } .star-four { left: 82%; top: 55%; animation-delay: -1s; }
-  .beacon { position: absolute; left: 65.05%; top: 56.8%; width: 3px; height: 3px; background: #ff7772; box-shadow: 0 0 6px 2px #ff302f; animation: blink 4s steps(1, end) infinite; }
-  .window-light { position: absolute; width: .18%; height: .75%; background: #ffdc82; animation: window-glow 12s steps(1, end) infinite; }
-  .window-one { left: 17.25%; top: 84%; } .window-two { left: 58.5%; top: 85%; animation-delay: -5s; }
-  @keyframes twinkle { from { opacity: .2; } to { opacity: .95; } }
-  @keyframes blink { 0%, 12%, 100% { opacity: .9; } 13%, 93% { opacity: .15; } }
-  @keyframes window-glow { 0%, 70%, 100% { opacity: .8; } 75%, 95% { opacity: .1; } }
-
-  :global([data-paused]) .sky-activity * { animation-play-state: paused; }
-  :global([data-paused]) .plane-light::after { animation-play-state: paused; }
-  @media (prefers-reduced-motion: reduce) {
-    .plane, .chimney-smoke, .falling-leaf { display: none; }
-    .star, .beacon, .window-light { animation: none; }
+  .sky-activity { position: absolute; inset: 0; container-type: size; }
+  .flock {
+    position: absolute;
+    width: 5%;
+    height: 5%;
+    color: #25334a;
+    left: 71%;
+    top: 50%;
+    --daylight: calc(1 - var(--night-opacity, 0));
+    opacity: var(--daylight);
+    animation: coast 26s linear -4.4s infinite;
+  }
+  .gull {
+    position: absolute;
+    width: max(1.23cqw, 10px);
+    overflow: hidden;
+    animation: bank 4.8s ease-in-out infinite alternate;
+  }
+  .gull:nth-child(2) { left: 43%; top: -35%; animation-delay: -2.1s; }
+  .gull:nth-child(3) { left: 78%; top: 38%; animation-delay: -3.6s; }
+  .wings { animation: beat 1.9s steps(1) infinite; }
+  .gull:nth-child(2) .wings { animation-duration: 2.2s; animation-delay: -.6s; }
+  .gull:nth-child(3) .wings { animation-duration: 1.7s; animation-delay: -1.3s; }
+  /* Two wingbeats followed by a glide. */
+  @keyframes beat {
+    0%, 28%, 100% { transform: translateX(0); }
+    6%, 23%, 34%, 52% { transform: translateX(-16px); }
+    10%, 19%, 39%, 48% { transform: translateX(-32px); }
+    14%, 43% { transform: translateX(-48px); }
+  }
+  @keyframes bank {
+    from { transform: translate(-18%, -45%) rotate(-7deg); }
+    to { transform: translate(22%, 45%) rotate(9deg); }
+  }
+  @keyframes coast {
+    0% { transform: translate(22cqw, -9cqh) scale(.68); opacity: 0; }
+    6% { opacity: var(--daylight); }
+    18% { transform: translate(0, 0); }
+    33% { transform: translate(-17cqw, 5cqh); }
+    49% { transform: translate(-37cqw, 3cqh); }
+    64% { transform: translate(-53cqw, 8cqh) scale(.8); opacity: var(--daylight); }
+    72%, 100% { transform: translate(-63cqw, 3cqh) scale(.6); opacity: 0; }
+  }
+  .plane {
+    position: absolute;
+    width: clamp(24px, 2.65cqw, 56px);
+    top: 59%;
+    color: #515365;
+    opacity: 0;
+    animation: flight 64s linear -9s infinite;
+  }
+  .plane svg { display: block; width: 100%; }
+  .plane::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: 54%;
+    width: 230%;
+    height: 12%;
+    background: linear-gradient(to right, transparent, #e8b795);
+    opacity: .55;
+  }
+  :global([data-scene="night"]) .plane { color: #97a3c0; }
+  :global([data-scene="night"]) .plane::before { opacity: .12; }
+  .navigation-light { animation: flash 2.7s steps(1) infinite; }
+  @keyframes flash { 6%, 100% { opacity: 0; } }
+  @keyframes flight {
+    0% { transform: translateX(8cqw); opacity: 0; }
+    6%, 58% { opacity: .9; }
+    39% { transform: translate(59cqw, -3cqh); }
+    63%, 100% { transform: translate(90cqw, var(--climb, -12cqh)); opacity: 0; }
+  }
+  .stars { position: absolute; inset: 0; opacity: var(--night-opacity, 0); }
+  .star {
+    position: absolute;
+    width: clamp(1px, .14cqw, 3px);
+    aspect-ratio: 1;
+    background: #ffebc9;
+    animation: twinkle 4.3s ease-in-out infinite alternate;
+  }
+  .star:nth-child(3n) { animation-duration: 2.9s; background: #b7cdef; }
+  .star:nth-child(5n)::before, .star:nth-child(5n)::after {
+    content: '';
+    position: absolute;
+    inset: -100% 0;
+    background: inherit;
+    opacity: .5;
+  }
+  .star:nth-child(5n)::after { inset: 0 -100%; }
+  @keyframes twinkle { from { opacity: .15; } to { opacity: .95; } }
+  .meteor {
+    position: absolute;
+    top: 33%;
+    left: 87%;
+    width: 5.4%;
+    opacity: 0;
+    animation: streak 28s linear -23s infinite;
+  }
+  @keyframes streak {
+    0% { transform: translate(0, 0); }
+    .5%, 1.7% { opacity: 1; }
+    3%, 100% { transform: translate(-340%, 340%); opacity: 0; }
+  }
+  @container style(--night-opacity: 1) { .flock { display: none; } }
+  @container style(--night-opacity: 0) { .stars { display: none; } }
+  :global([data-weather]) .stars { display: none; }
+  @media (min-width: 761px) and (max-width: 1060px) {
+    /* Only one flight fits between the introduction and the rooftops. */
+    :global(html:not([data-scene="night"])) .plane { display: none; }
+    .flock { top: 56%; }
+    .plane { top: 61%; }
+    .star:nth-child(n+3):nth-child(-n+10) { translate: 0 4cqh; }
   }
   @media (max-width: 760px) {
-    .plane { top: 20%; }
-    .chimney-smoke { left: 18%; top: 50%; }
-    .chimney-smoke-two { left: 45%; top: 55%; }
-    .leaf-one { top: 20%; } .leaf-two { top: 24%; }
-    .star-one { left: 33%; top: 19%; } .star-two { left: 52%; top: 18%; }
-    .star-three { left: 67%; top: 22%; } .star-four { left: 76%; top: 29%; }
-    .beacon, .window-light { display: none; }
+    .flock { left: 64%; top: 21%; width: 9%; }
+    .gull { width: max(2cqw, 8px); }
+    .plane { top: 15%; --climb: -4cqh; }
+    .stars { inset: 0 13% 65%; }
+    .meteor { left: 63%; top: 44%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plane, .meteor { display: none; }
   }
 </style>

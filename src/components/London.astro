@@ -8,6 +8,8 @@ import train from '../../assets/plates/train.png';
 import Skyline from './Skyline.astro';
 import RooftopCat from './RooftopCat.astro';
 import SkyActivity from './SkyActivity.astro';
+import RooftopBreeze from './RooftopBreeze.astro';
+import CityLights from './CityLights.astro';
 
 const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
   [day, night, mobile, mobileNight, train].map((src) =>
@@ -18,9 +20,14 @@ const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
 <div class="scene" aria-hidden="true" style={`--day: url("${dayArt.src}"); --night: url("${nightArt.src}"); --small-day: url("${smallDay.src}"); --small-night: url("${smallNight.src}")`}>
   <Skyline />
   <SkyActivity />
+  <CityLights />
+  <RooftopBreeze />
   <RooftopCat />
   <div class="track">
-    <img class="train" src={carriages.src} width={train.width} height={train.height} alt="" />
+    <div class="train">
+      <img src={carriages.src} width={train.width} height={train.height} alt="" />
+      <span class="headlamp"></span>
+    </div>
   </div>
   <div class="precipitation">
     {Array.from({ length: 68 }, (_, i) => (
@@ -45,19 +52,37 @@ const [dayArt, nightArt, smallDay, smallNight, carriages] = await Promise.all(
     bottom: 10.45%;
     left: 9.15%;
     right: 6.55%;
-    overflow: hidden;
+    clip-path: inset(0 0 -25%);
     container-type: inline-size;
   }
   :global([data-scene="night"]) .track { bottom: 9.95%; }
   .train {
-    display: block;
     width: 45.7%;
-    height: auto;
     transform: translateX(var(--stop));
     --stop: 97%;
     animation: crossing 18s linear infinite;
   }
-  :global([data-scene="night"]) .train { --stop: 4%; filter: brightness(.9) saturate(1.15); }
+  .train img { display: block; width: 100%; height: auto; }
+  :global([data-scene="night"]) .train { --stop: 4%; }
+  :global([data-scene="night"]) .train img { filter: brightness(.9) saturate(1.15); }
+  .headlamp {
+    position: absolute;
+    top: 48%;
+    left: 94%;
+    width: 23%;
+    height: 72%;
+    background:
+      radial-gradient(ellipse 16% 38% at 12% 20%, #fffce0 10%, #ffd682aa 25%, transparent),
+      radial-gradient(ellipse 47% 12% at 50% 68%, #ffbc6577, transparent);
+    opacity: var(--night-opacity, 0);
+  }
+  .headlamp::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 12%;
+    clip-path: polygon(0 15%, 100% 25%, 100% 85%, 0 26%);
+    background: linear-gradient(90deg, #ffdc89aa, transparent 94%);
+  }
   @keyframes crossing {
     from { transform: translateX(-100%); }
     to { transform: translateX(100cqw); }

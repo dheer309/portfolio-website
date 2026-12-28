@@ -1,0 +1,92 @@
+---
+const puffs = 7;
+---
+<div class="breeze" aria-hidden="true">
+  {['near', 'far'].map(depth => (
+    <div class:list={['chimney', depth]}>
+      {Array.from({ length: puffs }, (_, i) => (
+        <svg viewBox="0 0 16 12" shape-rendering="crispEdges" style={`--phase: ${-i / puffs}`}>
+          <path fill="currentColor" d="M5 1h5v1h2v2h2v1h1v3h-2v2H9v1H4v-1H2V9H1V6h2V3h2zM14 2h2v1h-2z"/>
+          <path fill="#fff4d9" opacity=".45" d="M5 1h5v1h2v2H9V3H6v1H4v2H3V3h2zM1 6h3v1H1z"/>
+        </svg>
+      ))}
+    </div>
+  ))}
+  {['amber', 'olive', 'russet'].map(colour => (
+    <div class:list={['leaf', colour]}>
+      <svg viewBox="0 0 10 10" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M0 1h5v1h2v1h1v2h1v3H8v1H4V8H2V6H1V3H0z"/>
+        <path fill="#ffe07b" opacity=".7" d="M1 1h4v1h2v1h1v2H6V4H4V3H2V2H1z"/>
+        <path fill="#412935" opacity=".7" d="M3 4h1v1h2v1h1v1h1v1h1v1h1v1H8V9H7V8H6V7H5V6H4V5H3z"/>
+      </svg>
+    </div>
+  ))}
+</div>
+
+<style>
+  .breeze {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    color: color-mix(in srgb, #94868b, #817fa5 calc(100% * var(--night-opacity, 0)));
+  }
+  /* Anchor each plume to a chimney pot. Travel scales with the size of its opening. */
+  .chimney { position: absolute; aspect-ratio: 4 / 3; transform: translate(-50%, -100%); }
+  .near { left: 3%; top: 48.6%; width: 1.9%; --rise: 5.4s; }
+  .far { left: 13.8%; top: 69.6%; width: 1.25%; --rise: 4.4s; }
+  .chimney svg {
+    position: absolute;
+    width: 100%;
+    transform-origin: bottom center;
+    animation: rise var(--rise) linear calc(var(--phase) * var(--rise)) infinite;
+  }
+  .chimney svg:nth-child(even) path { transform-origin: center; transform: scaleX(-1); }
+  @keyframes rise {
+    0% { opacity: 0; transform: translate(0, 0) scale(.3); }
+    12% { opacity: .62; transform: translate(1%, -12%) scale(.47); }
+    29% { opacity: .5; transform: translate(26%, -62%) scale(.77); }
+    44% { transform: translate(32%, -124%) scale(.92); }
+    62% { opacity: .29; transform: translate(78%, -192%) scale(1.15); }
+    80% { transform: translate(154%, -235%) scale(1.35); }
+    100% { opacity: 0; transform: translate(245%, -266%) scale(1.62); }
+  }
+
+  .leaf {
+    position: absolute;
+    width: max(.9%, 7px);
+    opacity: 0;
+    animation: leaf-drift 14s ease-in-out infinite, descend 14s linear infinite;
+  }
+  .amber { left: 6.6%; top: 32%; color: #be742b; animation-delay: -2s; }
+  .olive { left: 8%; top: 8%; color: #77722f; animation-duration: 19s; animation-delay: -12s; }
+  .russet { left: 90.5%; top: 42%; color: #a15424; animation-duration: 16s; animation-delay: -4s; }
+  .leaf svg { display: block; width: 100%; animation: flutter 1.8s ease-in-out infinite alternate; }
+  .olive svg { animation-delay: -.7s; }
+  .russet svg { animation-delay: -1.4s; }
+  @keyframes leaf-drift {
+    0% { opacity: 0; transform: translateX(0); }
+    4% { opacity: 1; }
+    10% { transform: translateX(3.1cqw); }
+    19% { transform: translateX(1.5cqw); }
+    31% { transform: translateX(5.6cqw); }
+    42% { opacity: 1; transform: translateX(3.8cqw); }
+    57%, 100% { opacity: 0; transform: translateX(8cqw); }
+  }
+  @keyframes descend { to { translate: 0 74cqh; } }
+  @keyframes flutter {
+    0% { transform: rotate(-60deg) scaleY(.75); }
+    32% { transform: rotate(15deg) scaleY(.25); }
+    65% { transform: rotate(85deg) scaleY(-1); }
+    100% { transform: rotate(150deg) scaleY(-.55); }
+  }
+  @media (max-width: 760px) {
+    .near { left: 6.35%; top: 38.2%; width: 2.9%; }
+    .far { left: 19.1%; top: 50.2%; width: 2.25%; }
+    .amber { left: 11%; top: 30%; }
+    .olive { left: 18%; top: 11%; }
+    .russet { left: 92%; top: 24%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .breeze { display: none; }
+  }
+</style>
