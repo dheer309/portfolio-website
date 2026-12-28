@@ -48,7 +48,6 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
     const artHeight = clearNight ? 790 : height;
     const roofs = clearNight && nightForeground ? nightForeground : foreground;
     const edge = roofs.map(([x, y]) => `${(100 * x / artWidth).toFixed(3)}% ${(100 * y / artHeight).toFixed(3)}%`).join(', ');
-    const foregroundEdge = [...roofs].reverse().map(([x, y]) => `${(100 * x / artWidth).toFixed(3)}% ${(100 * y / artHeight).toFixed(3)}%`).join(', ');
     return (
       <div class:list={['plate', name, time]}>
         {clearNight
@@ -61,10 +60,9 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
         <ConstructionCrane size={name} time={time} width={artWidth} height={artHeight} />
         <div class="roofline" style={`clip-path: polygon(0 0, ${edge}, 100% 0)`}>
           <span class="tank" style={crop(tank, artWidth, artHeight)} />
+          <div class="westminster"><BigBen size={name} time={time} /></div>
+          <div class="south-bank"><LondonEye size={name} time={time} /></div>
         </div>
-        <div class="westminster"><BigBen size={name} time={time} /></div>
-        <div class="south-bank"><LondonEye size={name} time={time} /></div>
-        <div class="foreground" style={`clip-path: polygon(0 100%, 100% 100%, 100% 0, ${foregroundEdge}, 0 0)`}></div>
       </div>
     );
   })
@@ -83,11 +81,6 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
   .plate.night { opacity: var(--night-opacity, var(--initial-night, 0)); }
   /* Both landmarks sit behind the same painted roofline. */
   .roofline { position: absolute; inset: 0; }
-  .foreground {
-    position: absolute;
-    inset: 0;
-    background: var(--art) center / 100% 100% no-repeat;
-  }
   .westminster, .south-bank {
     position: absolute;
     /* Match the softness of the distant buildings as the artwork scales. */
