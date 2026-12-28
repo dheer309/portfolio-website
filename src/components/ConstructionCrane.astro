@@ -1,0 +1,153 @@
+---
+interface Props {
+  size: string;
+  time: string;
+  width: number;
+  height: number;
+}
+
+const { size, time, width, height } = Astro.props;
+
+// These rectangles borrow clear sky from the same row of each plate.
+// Leave the illustrated mast and turntable in place under the moving jib.
+const mobile = size === 'mobile';
+const night = time === 'night';
+const layout = mobile
+  ? { x: 1313, y: 428, scale: 1.24, place: -56, drop: 13, roof: 29,
+      patches: [[1241, 365, 178, 63, 655], [1248, 428, 30, 8, 666]] }
+  : night
+    ? { x: 1552, y: 539, scale: 1, place: -29, drop: 22, roof: 46,
+        patches: [[1502, 485, 142, 54, 1342], [1506, 539, 29, 8, 1370], [1598, 539, 14, 19, 1639]] }
+    : { x: 1546, y: 542, scale: 1, place: -26, drop: 20, roof: 41,
+        patches: [[1508, 506, 115, 36, 1350], [1510, 542, 20, 6, 1350], [1593, 542, 13, 17, 1639]] };
+
+function skyPatch([x, y, w, h, sampleX]: number[]) {
+  return `left:${x / width * 100}%; top:${y / height * 100}%;
+    width:${w / width * 100}%; height:${h / height * 100}%;
+    background-position: ${-sampleX / width * 100}cqw ${-y / height * 100}cqh`;
+}
+
+const { x, y, scale, place, drop, roof, patches } = layout;
+const legTop = drop + 7;
+---
+{patches.map(patch => <span class="crane-patch" style={skyPatch(patch)} />)}
+<svg class:list={['construction', time]} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none"
+  style={`--place: ${place}; --drop: ${drop}`}>
+  <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    <g transform={`translate(${place} ${legTop})`}>
+      <path class="scaffold" d={`M-11 0h3v${roof - legTop}h-3z M8 0h3v${roof - legTop}H8z M-8 6H8v2H-8z`} />
+      <path class="railing" d={`M-12 ${roof - legTop - 2}h24v2h-24z`} />
+      <g class="seated-beam">
+        <path class="beam" d="M-12-8h24v8h-24z" />
+        <path class="beam-edge" d="M-12-8h24v2h-24z M-12-2h24v2h-24z M-8-6h3v2h2v2h-3v-2h-2z M0-6h3v2H1v2h-3v-2h2z M7-6h3v2H8v2H5v-2h2z" />
+      </g>
+      <path class="bolt-glint" d="M-10-7h2v-2h1v2h2v1h-2v2h-1v-2h-2z M8-4h2v-2h1v2h2v1h-2v2h-1v-2H8z" />
+    </g>
+
+    <g class="crane-mechanism">
+      <g class="jib">
+        <path class="jib-metal" d="M-38-12h32v-2H8v-2h14v-2h14v-2h14v-2h14v-2h15v7H64v2H50v2H36v2H22v2H8v2h-46z" />
+        <path class="jib-holes" d="M-32-10h9v2h-9z M-20-10h10v2h-10z M9-14h9v2H9z M23-16h9v2h-9z M37-18h9v2h-9z M51-20h9v2h-9z M65-22h9v2h-9z" />
+        <path class="jib-metal" d="M-36-8h12v8h-12z" />
+        <path class="stays" d="M-30-11 0-37 72-23" />
+        <g class="crane-beacons">
+          <circle cx="-36" cy="-10" r="6" />
+          <circle cx="77" cy="-20" r="6" />
+          <path d="M-38-12h4v4h-4z M75-22h4v4h-4z" />
+        </g>
+      </g>
+
+      <path class="jib-metal" d="M-3-36h6v25h-6z M-8-10H5v10H-8z" />
+      <path class="jib-holes" d="M-1-33h2v18h-2z M-6-8H0v5h-6z" />
+      <g class="crane-beacons">
+        <circle cy="-37" r="7" />
+        <path d="M-2-39h4v4h-4z" />
+      </g>
+
+      <g class="trolley">
+        <path class="jib-metal" d="M-4-19h8v5h-8z" />
+        <path class="hoist-line" d="M0-14v1" />
+        <g class="crane-hook">
+          <path class="hook-metal" d="M-2-15h4v4h-1v2h-4v-2h2v-1h-1z" />
+          <g class="carried-beam">
+            <path class="slings" d="M-9-1 0-10 9-1" />
+            <g transform="translate(0 7)">
+              <path class="beam" d="M-12-8h24v8h-24z" />
+              <path class="beam-edge" d="M-12-8h24v2h-24z M-12-2h24v2h-24z M-8-6h3v2h2v2h-3v-2h-2z M0-6h3v2H1v2h-3v-2h2z M7-6h3v2H8v2H5v-2h2z" />
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
+
+<style>
+  .crane-patch {
+    position: absolute;
+    background: var(--art) no-repeat;
+    background-size: 100cqw 100cqh;
+  }
+  .construction {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    --metal: #aa6148;
+    --cutout: #e5ad86;
+    --steel: #77616c;
+    --cargo: #9d6654;
+    --edge: #e0a576;
+    --cable: #8c6e64;
+  }
+  .night {
+    --metal: #52333d;
+    --cutout: #8b5346;
+    --steel: #514460;
+    --cargo: #55465e;
+    --edge: #c48a59;
+    --cable: #756583;
+  }
+  .jib-metal { fill: var(--metal); }
+  .jib-holes { fill: var(--cutout); }
+  .stays, .hoist-line, .slings { fill: none; stroke: var(--cable); }
+  .stays, .slings { stroke-width: 1.6; }
+  .hoist-line { stroke-width: 1.8; }
+  .hook-metal, .scaffold { fill: var(--steel); }
+  .railing { fill: var(--cable); }
+  .beam { fill: var(--cargo); }
+  .beam-edge { fill: var(--edge); }
+  .bolt-glint { fill: #fff4c5; opacity: 0; }
+
+  .crane-beacons { display: none; }
+  .night .crane-beacons { display: inline; animation: crane-beacon 4s ease-in-out infinite; }
+  .crane-beacons circle { fill: #f24d35; opacity: .27; }
+  .crane-beacons path { fill: #fb8051; }
+  @keyframes crane-beacon { 0%, 25%, 100% { opacity: 1; } 48%, 72% { opacity: .3; } }
+
+  /* Animate one projected arm position and one cable length. The jib,
+     trolley, cable and hook all read those same two values. */
+  @property --crane-reach { syntax: '<number>'; inherits: true; initial-value: 61; }
+  @property --crane-depth { syntax: '<number>'; inherits: true; initial-value: 10; }
+  .crane-mechanism { animation: crane-install 15s linear both; }
+  .jib { transform: scaleX(calc(var(--crane-reach, 61) / 61)); }
+  .trolley { transform: translateX(calc(var(--crane-reach, 61) * 1px)); }
+  .hoist-line { transform-origin: 0 -14px; transform: scaleY(var(--crane-depth, 10)); }
+  .crane-hook { transform: translateY(calc(var(--crane-depth, 10) * 1px)); }
+
+  @keyframes crane-install {
+    0% { --crane-reach: 61; --crane-depth: 22; animation-timing-function: ease-in-out; }
+    18% { --crane-reach: 61; --crane-depth: 4; animation-timing-function: ease-in-out; }
+    46% { --crane-reach: var(--place); --crane-depth: 4; animation-timing-function: ease-in-out; }
+    61%, 65% { --crane-reach: var(--place); --crane-depth: var(--drop); }
+    80% { --crane-reach: var(--place); --crane-depth: 8; animation-timing-function: ease-in-out; }
+    100% { --crane-reach: 45; --crane-depth: 10; }
+  }
+  /* Keep the new roof beam in place once the hook has let go. */
+  .carried-beam { visibility: hidden; animation: crane-release 15s steps(1) both; }
+  .seated-beam { animation: crane-seat 15s steps(1) both; }
+  .bolt-glint { animation: crane-glint 15s linear both; }
+  @keyframes crane-release { 0% { visibility: visible; } 64% { visibility: hidden; } }
+  @keyframes crane-seat { 0% { visibility: hidden; } 64% { visibility: visible; } }
+  @keyframes crane-glint { 0%, 63%, 69%, 100% { opacity: 0; } 64% { opacity: .9; } }
+</style>

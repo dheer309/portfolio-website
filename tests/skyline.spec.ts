@@ -27,6 +27,31 @@ test('the painted clouds drift east while the rooftop cat flicks its tail', asyn
   expect(frames[2].tail).toEqual(frames[0].tail);
 });
 
+test('the crane carries the beam across and leaves it on the roof', async ({ page }) => {
+  const frames = await page.locator('.desktop.day .construction').evaluate(crane => {
+    const animations = crane.getAnimations({ subtree: true });
+    const trolley = crane.querySelector('.trolley')!;
+    const cargo = crane.querySelector('.carried-beam')!;
+    const installed = crane.querySelector('.seated-beam')!;
+    for (const animation of animations) animation.pause();
+    return [2800, 9500, 10000, 18000].map(time => {
+      for (const animation of animations) animation.currentTime = time;
+      return {
+        trolleyX: trolley.getBoundingClientRect().x,
+        beamY: cargo.getBoundingClientRect().bottom,
+        roofY: installed.getBoundingClientRect().bottom,
+        carried: getComputedStyle(cargo).visibility,
+        installed: getComputedStyle(installed).visibility,
+      };
+    });
+  });
+  expect(frames[1].trolleyX).toBeLessThan(frames[0].trolleyX);
+  expect(frames[1].beamY).toBeCloseTo(frames[1].roofY, 1);
+  expect(frames.map(frame => [frame.carried, frame.installed])).toEqual([
+    ['visible', 'hidden'], ['visible', 'hidden'], ['hidden', 'visible'], ['hidden', 'visible'],
+  ]);
+});
+
 for (const width of [390, 768, 1440]) {
   test(`the flock clears the copy and the plane at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });

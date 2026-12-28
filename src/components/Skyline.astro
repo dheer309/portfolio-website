@@ -1,4 +1,6 @@
 ---
+import ConstructionCrane from './ConstructionCrane.astro';
+
 // Crop the original artwork in its own coordinate system. Empty sky at the
 // same elevation fills the space behind each sprite, including the night gradient.
 const layouts = [
@@ -32,6 +34,7 @@ function crop([x, y, w, h]: number[], width: number, height: number) {
             <span class="birds" style={crop(birds, width, height)} />
             {time === 'day' && clouds.map(bounds => <span class="cloud" style={crop(bounds, width, height)} />)}
           </>}
+        <ConstructionCrane size={name} time={time} width={clearNight ? 1991 : width} height={clearNight ? 790 : height} />
       </div>
     );
   })
