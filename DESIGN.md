@@ -74,7 +74,7 @@ Use [site.css](src/styles/site.css) for shared styles and the [scene layer map](
 
 The introduction sits in open sky. The railway carries the eye across the page and its arches lead into the dark project list.
 
-The train crosses the viaduct. Big Ben keeps London time, the Eye turns, and the crane lowers its hook into the city. The movement makes the view feel occupied while the project links stay easy to scan. Pixel icons carry the same art direction into the clock and project rows.
+The train crosses the viaduct. Big Ben shows London time or the selected preview time, the Eye turns, and the crane lowers its hook into the city. The movement makes the view feel occupied while the project links stay easy to scan. Pixel icons carry the same art direction into the clock and project rows.
 
 ### Key characteristics
 - Full-width London skyline

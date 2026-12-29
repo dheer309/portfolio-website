@@ -6,7 +6,7 @@ The homepage opens with a London clock, contact links, Dheer’s name and an int
 
 | Visitor action or scene detail | Behaviour |
 | --- | --- |
-| Open the clock | The popover shows current London conditions, Auto, Day and Night options, and a Pause motion checkbox. Escape closes it. The clock and Big Ben both display actual London time, including BST. |
+| Open the clock | The popover shows current London conditions, Auto, Day and Night options, and a Pause motion checkbox. Escape closes it. The clock displays actual London time, including BST. Big Ben follows it in Auto and displays the selected time during previews. |
 | Preview another time | Drag the sun or moon, or focus the time-of-day slider and use the arrows in 30-minute steps. Home goes to midnight and End to 23:59. The active body and lighting change through dawn and dusk. The mobile hint follows the active body and dismisses after interaction. Select Auto to restore live lighting. |
 | Watch the railway | The train crosses on an 18-second loop. Its headlamp fades in with night. The sitting and curled rooftop cat poses react to the train on the same cycle. |
 | Watch the landmarks | The London Eye turns on a 140-second loop with upright cabins. It and Big Ben light up at night. The crane arm slews, the trolley tracks along it and the rope lowers and raises the hook. |

@@ -67,6 +67,7 @@ function setSky(minutes: number) {
   }
 
   const minute = Math.floor(skyMinutes);
+  if (mode !== 'auto') setTowerTime(minute);
   if (minute !== sliderMinute) {
     sliderMinute = minute;
     const hours = Math.floor(minute / 60);
@@ -166,6 +167,11 @@ path?.addEventListener('keydown', event => {
   }
 });
 
+function setTowerTime(minutes: number) {
+  root.style.setProperty('--hour-angle', `${(minutes % 720) / 2}deg`);
+  root.style.setProperty('--minute-angle', `${minutes % 60 * 6}deg`);
+}
+
 function updateClock() {
   const now = new Date();
   const london = formatter.format(now);
@@ -174,10 +180,8 @@ function updateClock() {
   clock.setAttribute('aria-label', `London ${london}, weather and skyline settings`);
   const hour = Number(london.slice(0, 2));
   const minute = Number(london.slice(3, 5));
-  // The clock tower keeps London time even while visitors move the sun.
-  root.style.setProperty('--hour-angle', `${hour % 12 * 30 + minute / 2}deg`);
-  root.style.setProperty('--minute-angle', `${minute * 6}deg`);
   if (mode === 'auto') {
+    setTowerTime(hour * 60 + minute);
     let current = hour * 60 + minute;
     // The weather service corrects obvious seasonal daylight mismatches.
     if (daylight === false && hour >= 8 && hour < 17) current = 0;

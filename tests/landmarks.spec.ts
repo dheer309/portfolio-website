@@ -33,7 +33,7 @@ test('the landmarks stay below the Shard and clear of the rooftop aerial', async
 });
 
 for (const width of [390, 761, 1440]) {
-  test(`Big Ben keeps London time through skyline previews at ${width}px`, async ({ page }) => {
+  test(`Big Ben follows skyline previews and returns to London time at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     // The same London afternoon in winter and summer, viewed from New York.
     const instant = width === 761 ? '2026-12-28T14:20:00Z' : '2026-07-05T13:20:00Z';
@@ -51,14 +51,18 @@ for (const width of [390, 761, 1440]) {
         expect((await landmark.boundingBox())!.y).toBeGreaterThan(intro.y + intro.height);
       }
       await expect(page.locator('time')).toHaveText('14:20');
-      expect(await rotation(tower.locator('.hour-hand'))).toBeCloseTo(70);
-      expect(await rotation(tower.locator('.minute-hand'))).toBeCloseTo(120);
+      expect(await rotation(tower.locator('.hour-hand'))).toBeCloseTo(0);
+      expect(await rotation(tower.locator('.minute-hand'))).toBeCloseTo(0);
     }
     await page.clock.fastForward(120_000);
     await expect(page.locator('time')).toHaveText('14:22');
     const tower = page.locator('.plate.night:visible .big-ben');
-    expect(await rotation(tower.locator('.hour-hand'))).toBeCloseTo(71);
-    expect(await rotation(tower.locator('.minute-hand'))).toBeCloseTo(132);
+    expect(await rotation(tower.locator('.hour-hand'))).toBeCloseTo(0);
+    expect(await rotation(tower.locator('.minute-hand'))).toBeCloseTo(0);
+    await page.getByLabel('Auto').check();
+    const liveTower = page.locator('.plate.day:visible .big-ben');
+    expect(await rotation(liveTower.locator('.hour-hand'))).toBeCloseTo(71);
+    expect(await rotation(liveTower.locator('.minute-hand'))).toBeCloseTo(132);
   });
 }
 
@@ -102,4 +106,25 @@ test('the top cabin travels around the rim while staying level', async ({ page }
   expect(right.x).toBeGreaterThan(.9);
   expect(right.y).toBeCloseTo(.5);
   expect(right.tilt).toBeCloseTo(0, 5);
+});
+
+
+test('the tower hands follow dragging and keyboard preview', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-28T12:00:00Z'));
+  await page.goto('/');
+  const slider = page.getByRole('slider');
+  const box = (await slider.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 100, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  const minute = Number(await slider.getAttribute('aria-valuenow'));
+  expect(minute).toBeGreaterThan(720);
+  const angles = () => page.locator('html').evaluate(el => [el.style.getPropertyValue('--hour-angle'), el.style.getPropertyValue('--minute-angle')]);
+  expect(await angles()).toEqual([`${(minute % 720) / 2}deg`, `${minute % 60 * 6}deg`]);
+  await slider.focus();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowRight');
+  expect(await angles()).toEqual(['15deg', '180deg']);
+  await expect(page.locator('time')).toHaveText('12:00');
 });

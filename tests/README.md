@@ -7,7 +7,7 @@ Run `npm run build` first, then `npm test`. Playwright serves the built site on 
 | [portfolio.spec.ts](portfolio.spec.ts) | Static project navigation, offline and mocked weather, clock popover, scene overrides, sun/moon dragging and keyboard controls, responsive layout. |
 | [train.spec.ts](train.spec.ts) | Moving train in day and night and with JavaScript disabled. |
 | [skyline.spec.ts](skyline.spec.ts) | Cloud drift, cat motion, crane slew and hoist, flight paths, mobile sun/moon clearance, art and slider alignment, drag hint position, pause and reduced motion. |
-| [landmarks.spec.ts](landmarks.spec.ts) | Landmark spacing and scale, GMT/BST clock hands during previews, wheel movement, level cabins, pausing and reduced motion. |
+| [landmarks.spec.ts](landmarks.spec.ts) | Landmark spacing and scale, GMT/BST clock hands and preview controls, wheel movement, level cabins, pausing and reduced motion. |
 
 Pin the London clock and mock or block the weather service in scene-dependent tests. Avoid relying on the time of day when the suite runs.
 
